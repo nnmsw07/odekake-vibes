@@ -67,14 +67,25 @@ function buzzScore(s){return Number(s?.buzz?.score||0)}
 function buzzBadge(s){return buzzScore(s)>=90?`<span class="buzz-badge">KIBUN PICK</span>`:''}
 function imageBadge(i){return !i||i.type==='photo'?'':`<span class="image-badge">${i.label||'イメージ'}</span>`}function imageCredit(i,compact=false){if(!i)return'';if(i.type==='photo'){if(i.credit_required===false||!i.credit)return'';const label=[i.credit,i.license].filter(Boolean).join(' · '),cls=compact?'image-credit compact':'image-credit detail-credit';return i.source_url?`<a class="${cls}" href="${i.source_url}" target="_blank" rel="noopener">Photo: ${label}</a>`:`<span class="${cls}">Photo: ${label}</span>`;}return compact?'':`<p class="image-note">※ ${i.credit||'生成イメージ'}。実在施設の正確な外観・内観を示すものではありません。</p>`;}
 function handleStaticHeroError(img){const node=img?.parentElement;if(!node)return;node.dataset.staticHeroError='1';node.classList.add('image-fallback');img.style.visibility='hidden';node.querySelector('.image-badge')?.remove();node.querySelector('.image-credit')?.remove();if(!node.querySelector('.image-fallback-mark')){const fallback=document.createElement('span');fallback.className='image-fallback-mark';fallback.textContent='画像を準備中';node.appendChild(fallback);}}
+const homeSpotVariants=new Set(['trend','editorialstory','experiencefeature']);
+const homeImageOwners=new Map(),homePhotoRequests=new Set();
+const HOME_PHOTO_LIMIT=6;
 function imageBlock(s,variant='card'){
   const i=s.hero_image;
   // Resolve curated imagery before the first <img> is painted, avoiding old-thumb flashes.
-  const curated=window.KibunImages?.initialAssetForSpot?.(s,i?.url||'')||'';
-  const src=curated||i?.url||'';
+  let curated=window.KibunImages?.initialAssetForSpot?.(s,i?.url||'')||'';
+  let src=curated||i?.url||'';
+  const home=homeSpotVariants.has(variant);
+  if(home){
+    const usedByAnother=url=>url&&homeImageOwners.has(url)&&homeImageOwners.get(url)!==s.spot_id;
+    if(usedByAnother(src)&&i?.url&&!usedByAnother(i.url)){curated='';src=i.url;}
+    if(usedByAnother(src)&&i?.type!=='photo')src='';
+    if(src)homeImageOwners.set(src,s.spot_id);
+    if(!src)return `<div class="${variant}-image image-shell image-fallback" data-media-spot="${s.spot_id}" data-home-spot="1"><span class="image-fallback-mark">${escapeHtml(s.name)} · ${vibeEmoji(Object.entries(s.vibes_seed||{}).sort((a,b)=>b[1]-a[1])[0]?.[0])}</span></div>`;
+  }
   if(!src)return `<div class="${variant}-image image-fallback"><span>${vibeEmoji(Object.entries(s.vibes_seed||{}).sort((a,b)=>b[1]-a[1])[0]?.[0])}</span></div>`;
   const badge=curated?'<span class="image-badge">イメージ</span>':imageBadge(i);
-  return `<div class="${variant}-image image-shell" data-media-spot="${s.spot_id}"><img src="${escapeHtml(src)}" alt="${escapeHtml(curated?s.name+'のイメージ':i.alt||s.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="handleStaticHeroError(this)">${badge}${curated?'':variant==='card'?imageCredit(i,true):''}</div>`;
+  return `<div class="${variant}-image image-shell" data-media-spot="${s.spot_id}"${home?' data-home-spot="1"':''}><img src="${escapeHtml(src)}" alt="${escapeHtml(curated?s.name+'のイメージ':i.alt||s.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="handleStaticHeroError(this)">${badge}${curated?'':variant==='card'?imageCredit(i,true):''}</div>`;
 }
 function googleAuthorHtml(authors=[],compact=false){
   if(compact){const a=authors[0];return a?.displayName?`<span class="gmp-author-name">${a.displayName}</span>`:'';}
@@ -90,8 +101,12 @@ function preloadHeroImage(url,timeoutMs=8000){
   return new Promise(resolve=>{let settled=false;const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);resolve(ok);};const probe=new Image();const timer=setTimeout(()=>finish(false),timeoutMs);probe.referrerPolicy='no-referrer';probe.onload=()=>finish(true);probe.onerror=()=>finish(false);probe.src=url;});
 }
 async function enhanceOnePlacePhoto(node,root=document){
-  if(node.dataset.placeEnhanced)return;const s=findSpot(node.dataset.mediaSpot);if(!s||!window.KibunMedia?.shouldUsePlacePhoto(s))return;
-  node.dataset.placeEnhanced='loading';const p=await window.KibunMedia.resolvePlacePhoto(s);if(!p?.photoUri){node.dataset.placeEnhanced='fallback';return;}
+  if(node.dataset.placeEnhanced)return;const s=findSpot(node.dataset.mediaSpot),context=node.dataset.homeSpot==='1'?'home':'detail';if(!s||!window.KibunMedia?.shouldUsePlacePhoto(s,context))return;
+  if(context==='home'&&!window.KibunMedia.auditMode){
+    if(homePhotoRequests.has(s.spot_id)||homePhotoRequests.size>=HOME_PHOTO_LIMIT)return;
+    homePhotoRequests.add(s.spot_id);
+  }
+  node.dataset.placeEnhanced='loading';const p=await window.KibunMedia.resolvePlacePhoto(s,context);if(!p?.photoUri){node.dataset.placeEnhanced='fallback';return;}
   let img=node.querySelector('img');if(!img){img=document.createElement('img');img.loading='lazy';img.referrerPolicy='no-referrer';img.alt=s.name;node.prepend(img);}
   const fallbackSrc=img.getAttribute('src')||img.src||'',fallbackAlt=img.alt||s.name,fallbackOnError=img.onerror;
   if(!(await preloadHeroImage(p.photoUri))){node.dataset.placeEnhanced='fallback';return;}
@@ -101,6 +116,7 @@ async function enhanceOnePlacePhoto(node,root=document){
   node.classList.remove('image-fallback');node.classList.add('google-places-photo');node.querySelector('.image-badge')?.remove();node.querySelector('.image-credit')?.remove();node.querySelector('.gmp-attribution')?.remove();
   node.insertAdjacentHTML('beforeend',googleAttributionHtml(p,true));
   if(root===dialog){const hero=root.querySelector('.dialog-hero');hero?.querySelector('.image-note,.detail-credit,.gmp-attribution.detail')?.remove();hero?.insertAdjacentHTML('beforeend',googleAttributionHtml(p,false));}
+  node.querySelector('.image-fallback-mark')?.remove();
   node.dataset.placeEnhanced='1';
 }
 function enhancePlacePhotos(root=document){

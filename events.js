@@ -1,7 +1,7 @@
 window.KIBUN_EVENTS = {
   "metadata": {
-    "version": "0.20.20.0",
-    "checked_at": "2026-09-29",
+    "version": "0.20.21.0",
+    "checked_at": "2026-12-02",
     "source_policy": "Official venue and organizer pages only.",
     "display_policy": "Expired items are hidden. Exact times, ticket availability, closures and same-day schedules must be rechecked on the official page.",
     "types": {
@@ -16,34 +16,6 @@ window.KIBUN_EVENTS = {
   },
   "events": [
     {
-      "event_id": "evt_nact_picasso",
-      "venue_spot_id": "spot_152",
-      "venue_label": "国立新美術館",
-      "title": "ピカソ meets ポール・スミス　遊び心の冒険へ",
-      "title_en": "Picasso meets Paul Smith: An Adventure in Playfulness",
-      "event_type": "exhibition",
-      "start_date": "2026-06-10",
-      "end_date": "2026-09-21",
-      "schedule_summary": "企画展",
-      "schedule_summary_en": "Special exhibition",
-      "audience": [
-        "adult",
-        "international"
-      ],
-      "tags": [
-        "art",
-        "design"
-      ],
-      "indoor": true,
-      "reservation_expected": false,
-      "age_note": null,
-      "price_note": null,
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.nact.jp/exhibition_and_event/",
-      "checked_at": "2026-09-11"
-    },
-    {
       "event_id": "evt_nact_louvre",
       "venue_spot_id": "spot_152",
       "venue_label": "国立新美術館",
@@ -52,8 +24,8 @@ window.KIBUN_EVENTS = {
       "event_type": "exhibition",
       "start_date": "2026-09-09",
       "end_date": "2026-12-13",
-      "schedule_summary": "ルネサンス美術をめぐる企画展",
-      "schedule_summary_en": "Renaissance masterworks from the Louvre",
+      "schedule_summary": "12月7日〜13日は日時指定制。公式案内を確認。",
+      "schedule_summary_en": "Timed entry required December 7–13; check the official site.",
       "audience": [
         "adult",
         "international"
@@ -68,627 +40,8 @@ window.KIBUN_EVENTS = {
       "price_note": null,
       "availability": "continuous",
       "specific_dates": [],
-      "official_url": "https://www.nact.jp/exhibition_special/2026/louvre2026/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_nact_manga",
-      "venue_spot_id": "spot_152",
-      "venue_label": "国立新美術館",
-      "title": "少女漫画・インフィニティ　萩尾望都×山岸凉子×大和和紀 三人展",
-      "title_en": "Shojo Manga Infinity: Moto Hagio × Ryoko Yamagishi × Waki Yamato",
-      "event_type": "exhibition",
-      "start_date": "2026-10-28",
-      "end_date": "2027-02-08",
-      "schedule_summary": "少女漫画を代表する3作家の企画展",
-      "schedule_summary_en": "A major exhibition celebrating three landmark shojo manga artists",
-      "audience": [
-        "adult",
-        "family",
-        "international"
-      ],
-      "tags": [
-        "manga",
-        "art"
-      ],
-      "indoor": true,
-      "reservation_expected": true,
-      "age_note": null,
-      "price_note": null,
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.nact.jp/exhibition_and_event/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_yma_marie",
-      "venue_spot_id": "spot_101",
-      "venue_label": "横浜美術館",
-      "title": "マリー・アントワネット・スタイル",
-      "title_en": "Marie Antoinette Style",
-      "event_type": "exhibition",
-      "start_date": "2026-08-01",
-      "end_date": "2026-11-23",
-      "schedule_summary": "横浜美術館の企画展",
-      "schedule_summary_en": "Special exhibition at Yokohama Museum of Art",
-      "audience": [
-        "adult",
-        "international"
-      ],
-      "tags": [
-        "art",
-        "fashion"
-      ],
-      "indoor": true,
-      "reservation_expected": true,
-      "age_note": null,
-      "price_note": null,
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://yokohama.art.museum/visit/schedule-month/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_aquapark_momiji",
-      "venue_spot_id": "spot_110",
-      "venue_label": "マクセル アクアパーク品川",
-      "title": "MOMIJI AQUARIUM by NAKED",
-      "title_en": "MOMIJI AQUARIUM by NAKED",
-      "event_type": "seasonal",
-      "start_date": "2026-09-12",
-      "end_date": "2026-11-08",
-      "schedule_summary": "秋限定の館内演出とドルフィンパフォーマンス",
-      "schedule_summary_en": "Autumn-themed aquarium installations and dolphin performances",
-      "audience": [
-        "family",
-        "adult",
-        "international"
-      ],
-      "tags": [
-        "aquarium",
-        "autumn",
-        "night"
-      ],
-      "indoor": true,
-      "reservation_expected": false,
-      "age_note": null,
-      "price_note": null,
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.aqua-park.jp/aqua/momijiaquarium2026/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_sumida_vr",
-      "venue_spot_id": "spot_109",
-      "venue_label": "すみだ水族館",
-      "title": "海洋VRアトラクション",
-      "title_en": "Immersive Ocean VR Experience",
-      "event_type": "experience",
-      "start_date": "2026-09-01",
-      "end_date": "2026-11-30",
-      "schedule_summary": "360度映像と可動シートで海中を体験",
-      "schedule_summary_en": "Immersive ocean VR with moving seats and 360-degree visuals",
-      "audience": [
-        "family",
-        "adult",
-        "international"
-      ],
-      "tags": [
-        "aquarium",
-        "vr"
-      ],
-      "indoor": true,
-      "reservation_expected": false,
-      "age_note": "身長90cm以上。小学生以下は保護者同伴。",
-      "price_note": "1コンテンツ1,000円",
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.sumida-aquarium.com/news/s_260831/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_sumida_turtle_watch",
-      "venue_spot_id": "spot_109",
-      "venue_label": "すみだ水族館",
-      "title": "ウミガメウォッチ",
-      "title_en": "Sea Turtle Watch Workshop",
-      "event_type": "workshop",
-      "start_date": "2026-09-19",
-      "end_date": "2026-09-30",
-      "schedule_summary": "赤ちゃんウミガメと大きさを比べる無料クラフト",
-      "schedule_summary_en": "A free craft activity comparing your model with baby sea turtles",
-      "audience": [
-        "family"
-      ],
-      "tags": [
-        "aquarium",
-        "craft",
-        "kids"
-      ],
-      "indoor": true,
-      "reservation_expected": false,
-      "age_note": null,
-      "price_note": "無料",
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.sumida-aquarium.com/event/umigame_watch/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_sumida_penguin_cheers",
-      "venue_spot_id": "spot_109",
-      "venue_label": "すみだ水族館",
-      "title": "すみペン チアーズ！",
-      "title_en": "Sumi-Pen Cheers!",
-      "event_type": "family",
-      "start_date": "2026-09-26",
-      "end_date": "2026-09-27",
-      "schedule_summary": "今年生まれたペンギン4羽の成長を祝う2日間",
-      "schedule_summary_en": "A two-day celebration of four young penguins born this spring",
-      "audience": [
-        "family"
-      ],
-      "tags": [
-        "aquarium",
-        "penguin",
-        "kids"
-      ],
-      "indoor": true,
-      "reservation_expected": false,
-      "age_note": null,
-      "price_note": null,
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://sumida-aquarium.com/news/s_20260909/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_enosui_anatomy",
-      "venue_spot_id": "spot_051",
-      "venue_label": "新江ノ島水族館",
-      "title": "えのすいまるごと大解剖展",
-      "title_en": "Enosui Behind-the-Scenes Discovery Exhibition",
-      "event_type": "exhibition",
-      "start_date": "2026-07-03",
-      "end_date": "2026-09-30",
-      "schedule_summary": "水族館のヒミツを期間限定で紹介",
-      "schedule_summary_en": "A limited exhibition revealing how the aquarium works behind the scenes",
-      "audience": [
-        "family",
-        "adult"
-      ],
-      "tags": [
-        "aquarium",
-        "learning"
-      ],
-      "indoor": true,
-      "reservation_expected": false,
-      "age_note": null,
-      "price_note": null,
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.enosui.com/show_index.php?month=9",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_enosui_moon_jelly",
-      "venue_spot_id": "spot_051",
-      "venue_label": "新江ノ島水族館",
-      "title": "クラゲでお月見",
-      "title_en": "Moon Viewing with Jellyfish",
-      "event_type": "seasonal",
-      "start_date": "2026-09-02",
-      "end_date": "2026-09-30",
-      "schedule_summary": "秋の月見をクラゲ展示で楽しむ期間企画",
-      "schedule_summary_en": "A seasonal moon-viewing experience through jellyfish displays",
-      "audience": [
-        "family",
-        "adult",
-        "international"
-      ],
-      "tags": [
-        "aquarium",
-        "autumn",
-        "jellyfish"
-      ],
-      "indoor": true,
-      "reservation_expected": false,
-      "age_note": null,
-      "price_note": null,
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.enosui.com/show_index.php?month=9",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_enosui_art_autumn",
-      "venue_spot_id": "spot_051",
-      "venue_label": "新江ノ島水族館",
-      "title": "芸術の秋、絵画をのぞく",
-      "title_en": "Autumn of Art: Looking into Paintings",
-      "event_type": "exhibition",
-      "start_date": "2026-10-03",
-      "end_date": "2026-11-01",
-      "schedule_summary": "秋の館内企画",
-      "schedule_summary_en": "An autumn art-themed aquarium program",
-      "audience": [
-        "family",
-        "adult"
-      ],
-      "tags": [
-        "aquarium",
-        "art",
-        "autumn"
-      ],
-      "indoor": true,
-      "reservation_expected": false,
-      "age_note": null,
-      "price_note": null,
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.enosui.com/show_index.php?month=9",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_redbrick_oktoberfest",
-      "venue_spot_id": "spot_084",
-      "venue_label": "横浜赤レンガ倉庫",
-      "title": "横浜オクトーバーフェスト2026",
-      "title_en": "Yokohama Oktoberfest 2026",
-      "event_type": "festival",
-      "start_date": "2026-09-18",
-      "end_date": "2026-10-04",
-      "schedule_summary": "ドイツ楽団の生演奏も楽しめる横浜の秋イベント",
-      "schedule_summary_en": "Yokohama’s autumn Oktoberfest with German music, food and drinks",
-      "audience": [
-        "adult",
-        "family",
-        "dog",
-        "international"
-      ],
-      "tags": [
-        "food",
-        "autumn",
-        "outdoor",
-        "music"
-      ],
-      "indoor": false,
-      "reservation_expected": false,
-      "age_note": "20歳未満は保護者同伴。",
-      "price_note": "入場500円・中学生以下無料",
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.yokohama-akarenga.jp/oktoberfest/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_redbrick_oimo",
-      "venue_spot_id": "spot_084",
-      "venue_label": "横浜赤レンガ倉庫",
-      "title": "横浜おいも万博2026",
-      "title_en": "Yokohama Sweet Potato Expo 2026",
-      "event_type": "festival",
-      "start_date": "2026-10-09",
-      "end_date": "2026-10-13",
-      "schedule_summary": "全国のさつまいもスイーツが集まる秋イベント",
-      "schedule_summary_en": "An autumn festival dedicated to sweet-potato treats from across Japan",
-      "audience": [
-        "family",
-        "adult"
-      ],
-      "tags": [
-        "food",
-        "autumn"
-      ],
-      "indoor": false,
-      "reservation_expected": true,
-      "age_note": null,
-      "price_note": "前売500円／当日700円・未就学児無料",
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.yokohama-akarenga.jp/event/oimo-event/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_redbrick_urban",
-      "venue_spot_id": "spot_084",
-      "venue_label": "横浜赤レンガ倉庫",
-      "title": "YOKOHAMA URBAN SPORTS FESTIVAL ’26",
-      "title_en": "YOKOHAMA URBAN SPORTS FESTIVAL ’26",
-      "event_type": "festival",
-      "start_date": "2026-10-17",
-      "end_date": "2026-10-18",
-      "schedule_summary": "アーバンスポーツを楽しむ2日間",
-      "schedule_summary_en": "A two-day urban sports festival by the waterfront",
-      "audience": [
-        "family",
-        "friends",
-        "international"
-      ],
-      "tags": [
-        "sports",
-        "outdoor",
-        "festival"
-      ],
-      "indoor": false,
-      "reservation_expected": false,
-      "age_note": null,
-      "price_note": null,
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.yokohama-akarenga.jp/event/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_redbrick_american",
-      "venue_spot_id": "spot_084",
-      "venue_label": "横浜赤レンガ倉庫",
-      "title": "ALL AMERICAN FOOD FESTIVAL ’26",
-      "title_en": "ALL AMERICAN FOOD FESTIVAL ’26",
-      "event_type": "festival",
-      "start_date": "2026-10-17",
-      "end_date": "2026-10-18",
-      "schedule_summary": "アメリカングルメとストリートカルチャー",
-      "schedule_summary_en": "American food and street culture alongside the urban sports festival",
-      "audience": [
-        "family",
-        "friends",
-        "international"
-      ],
-      "tags": [
-        "food",
-        "outdoor",
-        "festival"
-      ],
-      "indoor": false,
-      "reservation_expected": false,
-      "age_note": null,
-      "price_note": "入場無料",
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.yokohama-akarenga.jp/event/american-fes/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_redbrick_furusato",
-      "venue_spot_id": "spot_084",
-      "venue_label": "横浜赤レンガ倉庫",
-      "title": "全国ふるさとフェア2026",
-      "title_en": "Japan Regional Food & Culture Fair 2026",
-      "event_type": "festival",
-      "start_date": "2026-10-31",
-      "end_date": "2026-11-03",
-      "schedule_summary": "全国各地の魅力が集まる秋のイベント",
-      "schedule_summary_en": "A regional food and culture fair bringing together destinations from around Japan",
-      "audience": [
-        "family",
-        "adult",
-        "international"
-      ],
-      "tags": [
-        "food",
-        "culture",
-        "autumn"
-      ],
-      "indoor": false,
-      "reservation_expected": false,
-      "age_note": null,
-      "price_note": null,
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.yokohama-akarenga.jp/event/dff348a5d784b4ae428ea5d4a05e09a475d14e9d/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_midtown_design_live",
-      "venue_spot_id": "spot_137",
-      "venue_label": "東京ミッドタウン",
-      "title": "TOKYO MIDTOWN DESIGN LIVE 2026",
-      "title_en": "TOKYO MIDTOWN DESIGN LIVE 2026",
-      "event_type": "festival",
-      "start_date": "2026-10-16",
-      "end_date": "2026-11-04",
-      "schedule_summary": "館内外でデザイン作品に出会う秋の祭典",
-      "schedule_summary_en": "An autumn design festival with installations across Tokyo Midtown",
-      "audience": [
-        "adult",
-        "family",
-        "international"
-      ],
-      "tags": [
-        "design",
-        "art",
-        "autumn"
-      ],
-      "indoor": null,
-      "reservation_expected": false,
-      "age_note": null,
-      "price_note": null,
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.tokyo-midtown.com/jp/event/8117/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_midtown_artnight",
-      "venue_spot_id": "spot_137",
-      "venue_label": "東京ミッドタウン",
-      "title": "六本木アートナイト2026",
-      "title_en": "Roppongi Art Night 2026",
-      "event_type": "festival",
-      "start_date": "2026-10-31",
-      "end_date": "2026-11-01",
-      "schedule_summary": "六本木の街を舞台にしたアートの祭典",
-      "schedule_summary_en": "A citywide art festival across Roppongi",
-      "audience": [
-        "adult",
-        "family",
-        "international"
-      ],
-      "tags": [
-        "art",
-        "night",
-        "festival"
-      ],
-      "indoor": null,
-      "reservation_expected": false,
-      "age_note": null,
-      "price_note": null,
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.tokyo-midtown.com/jp/event/8083/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_asobono_synapushu",
-      "venue_spot_id": "spot_032",
-      "venue_label": "ASOBono!",
-      "title": "「シナぷしゅ」×アソボ～ノ！",
-      "title_en": "Synapusyu × ASOBono!",
-      "event_type": "family",
-      "start_date": "2026-09-01",
-      "end_date": "2026-09-30",
-      "schedule_summary": "乳幼児向け番組「シナぷしゅ」との期間コラボ",
-      "schedule_summary_en": "A month-long collaboration with the baby and toddler TV series Synapusyu",
-      "audience": [
-        "family"
-      ],
-      "tags": [
-        "baby",
-        "kids",
-        "indoor"
-      ],
-      "indoor": true,
-      "reservation_expected": false,
-      "age_note": null,
-      "price_note": null,
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.tokyo-dome.co.jp/asobono/event/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_asobono_birthday",
-      "venue_spot_id": "spot_032",
-      "venue_label": "ASOBono!",
-      "title": "アソボ～ノ！バースデーイベント",
-      "title_en": "ASOBono! Birthday Event",
-      "event_type": "family",
-      "start_date": "2026-09-24",
-      "end_date": "2026-09-24",
-      "schedule_summary": "毎月第4木曜日のバースデーイベント",
-      "schedule_summary_en": "Monthly birthday celebration on the fourth Thursday",
-      "audience": [
-        "family"
-      ],
-      "tags": [
-        "baby",
-        "kids",
-        "birthday"
-      ],
-      "indoor": true,
-      "reservation_expected": false,
-      "age_note": null,
-      "price_note": null,
-      "availability": "single_day",
-      "specific_dates": [],
-      "official_url": "https://www.tokyo-dome.co.jp/asobono/event/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_grosso_gavan",
-      "venue_spot_id": "spot_147",
-      "venue_label": "シアターGロッソ",
-      "title": "超宇宙刑事ギャバン インフィニティ ショーシリーズ第2弾",
-      "title_en": "Gavan Infinity Hero Show Series 2",
-      "event_type": "show",
-      "start_date": "2026-07-18",
-      "end_date": "2026-09-27",
-      "schedule_summary": "土・日・祝日を中心に開催する屋内ヒーローショー",
-      "schedule_summary_en": "Indoor hero show mainly on weekends and public holidays",
-      "audience": [
-        "family"
-      ],
-      "tags": [
-        "hero",
-        "kids",
-        "show",
-        "indoor"
-      ],
-      "indoor": true,
-      "reservation_expected": true,
-      "age_note": null,
-      "price_note": null,
-      "availability": "scheduled_range",
-      "specific_dates": [],
-      "official_url": "https://www.tokyo-dome.co.jp/g-rosso/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_tenq_drstone",
-      "venue_spot_id": "spot_147",
-      "venue_label": "Space Travelium TeNQ",
-      "title": "TVアニメ「Dr.STONE」×Space Travelium TeNQ『ROAD TO THE MOON』",
-      "title_en": "Dr. STONE × Space Travelium TeNQ: ROAD TO THE MOON",
-      "event_type": "exhibition",
-      "start_date": "2026-07-18",
-      "end_date": "2026-10-18",
-      "schedule_summary": "宇宙×Dr.STONEの期間企画展",
-      "schedule_summary_en": "A limited exhibition combining space exploration with the anime Dr. STONE",
-      "audience": [
-        "family",
-        "friends",
-        "international"
-      ],
-      "tags": [
-        "space",
-        "anime",
-        "indoor"
-      ],
-      "indoor": true,
-      "reservation_expected": true,
-      "age_note": null,
-      "price_note": null,
-      "availability": "continuous",
-      "specific_dates": [],
-      "official_url": "https://www.tokyo-dome.co.jp/tenq/event/",
-      "checked_at": "2026-09-11"
-    },
-    {
-      "event_id": "evt_tenq_autumn",
-      "venue_spot_id": "spot_147",
-      "venue_label": "Space Travelium TeNQ",
-      "title": "2026年秋のワークショップ＆イベント",
-      "title_en": "Autumn 2026 Workshops & Events",
-      "event_type": "workshop",
-      "start_date": "2026-09-19",
-      "end_date": "2026-09-25",
-      "schedule_summary": "9/19・20・22・23・25開催",
-      "schedule_summary_en": "Hands-on autumn workshops on selected dates",
-      "audience": [
-        "family",
-        "friends"
-      ],
-      "tags": [
-        "space",
-        "workshop",
-        "indoor"
-      ],
-      "indoor": true,
-      "reservation_expected": false,
-      "age_note": null,
-      "price_note": null,
-      "availability": "specific_dates",
-      "specific_dates": [
-        "2026-09-19",
-        "2026-09-20",
-        "2026-09-22",
-        "2026-09-23",
-        "2026-09-25"
-      ],
-      "official_url": "https://www.tokyo-dome.co.jp/tenq/event/",
-      "checked_at": "2026-09-11"
+      "official_url": "https://artcommons.nact.jp/news/2026/1127_006658.html",
+      "checked_at": "2026-12-02"
     },
     {
       "event_id": "evt_tenq_mystery",
@@ -717,67 +70,463 @@ window.KIBUN_EVENTS = {
       "price_note": null,
       "availability": "continuous",
       "specific_dates": [],
-      "official_url": "https://www.tokyo-dome.co.jp/tenq/event/",
-      "checked_at": "2026-09-11"
+      "official_url": "https://www.tokyo-dome.co.jp/tenq/event/exhibition-stt-8.html",
+      "checked_at": "2026-12-02"
     },
     {
-      "event_id": "evt_play_park_autumn_bread",
-      "venue_spot_id": "spot_028",
-      "venue_label": "PLAY! PARK",
-      "title": "焼きたて！秋のパンあそび！",
-      "title_en": "Freshly Baked! Autumn Bread Play",
-      "event_type": "family",
-      "start_date": "2026-09-19",
-      "end_date": "2026-10-25",
-      "schedule_summary": "巨大なパンで運ぶ・転がる・サンドイッチになる、秋の体験遊び",
-      "schedule_summary_en": "Autumn play with giant bread-themed installations",
+      "event_id": "evt_nact_manga",
+      "venue_spot_id": "spot_152",
+      "venue_label": "国立新美術館",
+      "title": "少女漫画・インフィニティ　萩尾望都×山岸凉子×大和和紀 三人展",
+      "title_en": "Shojo Manga Infinity: Moto Hagio × Ryoko Yamagishi × Waki Yamato",
+      "event_type": "exhibition",
+      "start_date": "2026-10-28",
+      "end_date": "2027-02-08",
+      "schedule_summary": "少女漫画を代表する3作家の企画展",
+      "schedule_summary_en": "A major exhibition celebrating three landmark shojo manga artists",
       "audience": [
-        "family"
+        "adult",
+        "family",
+        "international"
       ],
       "tags": [
-        "kids",
-        "creative",
-        "autumn"
+        "manga",
+        "art"
       ],
       "indoor": true,
-      "reservation_expected": false,
-      "age_note": "0〜12歳の子どもと保護者",
-      "price_note": "参加無料（別途入場料）",
+      "reservation_expected": true,
+      "age_note": null,
+      "price_note": null,
       "availability": "continuous",
       "specific_dates": [],
-      "official_url": "https://play2020.jp/article/park-pan/",
-      "checked_at": "2026-09-29"
+      "official_url": "https://www.nact.jp/exhibition_and_event/",
+      "checked_at": "2026-12-02"
     },
     {
-      "event_id": "evt_yeg_halloween_2026",
-      "venue_spot_id": "spot_064",
-      "venue_label": "横浜イングリッシュガーデン",
-      "title": "ハロウィン・ディスプレイ",
-      "title_en": "Halloween Display 2026",
+      "event_id": "evt_enosui_xmas26",
+      "venue_spot_id": "spot_051",
+      "venue_label": "新江ノ島水族館",
+      "title": "ENOSUI CHRISTMAS ～えのすいクリスマス～",
+      "title_en": "Enosui Christmas",
       "event_type": "seasonal",
-      "start_date": "2026-09-12",
-      "end_date": "2026-10-31",
-      "schedule_summary": "秋の花、カボチャ、巨大ガイコツで庭園全体がハロウィン仕様に",
-      "schedule_summary_en": "Halloween garden display with autumn flowers, pumpkins and photo spots",
+      "start_date": "2026-11-01",
+      "end_date": "2026-12-25",
+      "schedule_summary": "クリスマスをテーマにした水族館の展示",
+      "schedule_summary_en": "Christmas-themed aquarium displays",
+      "audience": [
+        "family",
+        "adult"
+      ],
+      "tags": [
+        "aquarium",
+        "christmas"
+      ],
+      "indoor": true,
+      "reservation_expected": null,
+      "age_note": null,
+      "price_note": null,
+      "availability": "continuous",
+      "specific_dates": [],
+      "official_url": "https://www.enosui.com/evententry.php?eid=02700",
+      "checked_at": "2026-12-02"
+    },
+    {
+      "event_id": "evt_redbrick_xmas26",
+      "venue_spot_id": "spot_084",
+      "venue_label": "横浜赤レンガ倉庫",
+      "title": "Christmas Market in 横浜赤レンガ倉庫",
+      "title_en": "Christmas Market at Yokohama Red Brick Warehouse",
+      "event_type": "seasonal",
+      "start_date": "2026-11-20",
+      "end_date": "2026-12-25",
+      "schedule_summary": "クリスマスツリーと冬のマーケット",
+      "schedule_summary_en": "Christmas tree and winter market",
       "audience": [
         "family",
         "adult",
         "international"
       ],
       "tags": [
-        "garden",
-        "halloween",
-        "autumn",
-        "photo"
+        "christmas",
+        "illumination",
+        "food"
       ],
       "indoor": false,
-      "reservation_expected": false,
-      "age_note": "未就学児無料",
+      "reservation_expected": null,
+      "age_note": null,
       "price_note": null,
       "availability": "continuous",
       "specific_dates": [],
-      "official_url": "https://y-eg.jp/information/3905/",
-      "checked_at": "2026-09-29"
+      "official_url": "https://www.yokohama-akarenga.jp/christmas/",
+      "checked_at": "2026-12-02"
+    },
+    {
+      "event_id": "evt_nact_craft26",
+      "venue_spot_id": "spot_152",
+      "venue_label": "国立新美術館",
+      "title": "2026年度 伝統的工芸品公募作品展",
+      "title_en": "Traditional Crafts Exhibition 2026",
+      "event_type": "exhibition",
+      "start_date": "2026-11-25",
+      "end_date": "2026-12-07",
+      "schedule_summary": "伝統的工芸品の公募作品展",
+      "schedule_summary_en": "Exhibition of traditional crafts",
+      "audience": [
+        "adult",
+        "international"
+      ],
+      "tags": [
+        "art",
+        "craft"
+      ],
+      "indoor": true,
+      "reservation_expected": null,
+      "age_note": null,
+      "price_note": null,
+      "availability": "continuous",
+      "specific_dates": [],
+      "official_url": "https://ac.nact.jp/exhibition_and_event/",
+      "checked_at": "2026-12-02"
+    },
+    {
+      "event_id": "evt_midtown_xmas26",
+      "venue_spot_id": "spot_137",
+      "venue_label": "東京ミッドタウン",
+      "title": "MIDTOWN CHRISTMAS 2026",
+      "title_en": "Midtown Christmas 2026",
+      "event_type": "seasonal",
+      "start_date": "2026-11-26",
+      "end_date": "2026-12-25",
+      "schedule_summary": "ガーデンのイルミネーションと館内のクリスマス企画",
+      "schedule_summary_en": "Garden illuminations and Christmas activities",
+      "audience": [
+        "family",
+        "adult",
+        "international"
+      ],
+      "tags": [
+        "christmas",
+        "illumination"
+      ],
+      "indoor": false,
+      "reservation_expected": null,
+      "age_note": null,
+      "price_note": null,
+      "availability": "continuous",
+      "specific_dates": [],
+      "official_url": "https://www.tokyo-midtown.com/jp/event/8187/",
+      "checked_at": "2026-12-02"
+    },
+    {
+      "event_id": "evt_redbrick_art_rink26",
+      "venue_spot_id": "spot_084",
+      "venue_label": "横浜赤レンガ倉庫",
+      "title": "アートリンク in 横浜赤レンガ倉庫『Ice Coming Together』",
+      "title_en": "Art Rink: Ice Coming Together",
+      "event_type": "seasonal",
+      "start_date": "2026-11-28",
+      "end_date": "2027-02-14",
+      "schedule_summary": "アートとスケートを楽しむ冬のリンク。利用条件は公式案内へ。",
+      "schedule_summary_en": "Winter art and ice skating; check admission rules.",
+      "audience": [
+        "family",
+        "adult"
+      ],
+      "tags": [
+        "art",
+        "winter",
+        "skating"
+      ],
+      "indoor": false,
+      "reservation_expected": null,
+      "age_note": null,
+      "price_note": null,
+      "availability": "continuous",
+      "specific_dates": [],
+      "official_url": "https://www.yokohama-akarenga.jp/event/",
+      "checked_at": "2026-12-02"
+    },
+    {
+      "event_id": "evt_enosui_touch26",
+      "venue_spot_id": "spot_051",
+      "venue_label": "新江ノ島水族館",
+      "title": "特別展示生き物タッチ",
+      "title_en": "Special Marine Animal Touch Exhibit",
+      "event_type": "experience",
+      "start_date": "2026-12-01",
+      "end_date": "2027-01-29",
+      "schedule_summary": "指定の平日に開催。時間・休止日は公式で確認。",
+      "schedule_summary_en": "Selected weekdays; check hours and exclusions.",
+      "audience": [
+        "family",
+        "adult"
+      ],
+      "tags": [
+        "aquarium",
+        "hands_on"
+      ],
+      "indoor": true,
+      "reservation_expected": null,
+      "age_note": null,
+      "price_note": null,
+      "availability": "specific_dates",
+      "specific_dates": [
+        "2026-12-01",
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04",
+        "2026-12-07",
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-24",
+        "2026-12-25",
+        "2027-01-07",
+        "2027-01-08",
+        "2027-01-11",
+        "2027-01-12",
+        "2027-01-13",
+        "2027-01-14",
+        "2027-01-15",
+        "2027-01-25",
+        "2027-01-26",
+        "2027-01-27",
+        "2027-01-28",
+        "2027-01-29"
+      ],
+      "official_url": "https://www.enosui.com/evententry.php?eid=02714",
+      "checked_at": "2026-12-02"
+    },
+    {
+      "event_id": "evt_play_animation27",
+      "venue_spot_id": "spot_028",
+      "venue_label": "PLAY! PARK",
+      "title": "PLAY! PARK アニメーションシアター 第27弾",
+      "title_en": "PLAY! PARK Animation Theater Vol. 27",
+      "event_type": "show",
+      "start_date": "2026-12-01",
+      "end_date": "2027-02-28",
+      "schedule_summary": "子ども向けのアニメーション上映",
+      "schedule_summary_en": "Animation screenings for children",
+      "audience": [
+        "family"
+      ],
+      "tags": [
+        "art",
+        "animation"
+      ],
+      "indoor": true,
+      "reservation_expected": null,
+      "age_note": null,
+      "price_note": null,
+      "availability": "continuous",
+      "specific_dates": [],
+      "official_url": "https://play2020.jp/article/theater-27/",
+      "checked_at": "2026-12-02"
+    },
+    {
+      "event_id": "evt_yma_collection26",
+      "venue_spot_id": "spot_101",
+      "venue_label": "横浜美術館",
+      "title": "コレクション展 海をこえてゆく彼女／ハイライト＋",
+      "title_en": "Collection Exhibition: She Who Crosses the Sea / Highlights+",
+      "event_type": "exhibition",
+      "start_date": "2026-12-11",
+      "end_date": "2027-02-11",
+      "schedule_summary": "展示替え後の再開日から掲載。年末年始・休館日は公式で確認。",
+      "schedule_summary_en": "Reopens after installation; check closing dates.",
+      "audience": [
+        "adult",
+        "international"
+      ],
+      "tags": [
+        "art",
+        "museum"
+      ],
+      "indoor": true,
+      "reservation_expected": null,
+      "age_note": null,
+      "price_note": null,
+      "availability": "continuous",
+      "specific_dates": [],
+      "official_url": "https://yokohama.art.museum/exhibition/202608_collection/",
+      "checked_at": "2026-12-02"
+    },
+    {
+      "event_id": "evt_redbrick_pandorobo26",
+      "venue_spot_id": "spot_084",
+      "venue_label": "横浜赤レンガ倉庫",
+      "title": "パンどろぼう展",
+      "title_en": "The Bread Thief Exhibition",
+      "event_type": "exhibition",
+      "start_date": "2026-12-12",
+      "end_date": "2027-01-11",
+      "schedule_summary": "絵本の世界を楽しむ展覧会",
+      "schedule_summary_en": "Picture book exhibition",
+      "audience": [
+        "family",
+        "adult"
+      ],
+      "tags": [
+        "art",
+        "picture_book"
+      ],
+      "indoor": true,
+      "reservation_expected": null,
+      "age_note": null,
+      "price_note": null,
+      "availability": "continuous",
+      "specific_dates": [],
+      "official_url": "https://www.yokohama-akarenga.jp/event/",
+      "checked_at": "2026-12-02"
+    },
+    {
+      "event_id": "evt_enosui_market26",
+      "venue_spot_id": "spot_051",
+      "venue_label": "新江ノ島水族館",
+      "title": "えのすい海のクリスマスマーケット",
+      "title_en": "Enosui Ocean Christmas Market",
+      "event_type": "festival",
+      "start_date": "2026-12-19",
+      "end_date": "2026-12-19",
+      "schedule_summary": "10:00〜17:00。開催詳細は公式へ。",
+      "schedule_summary_en": "10 am–5 pm; check official details.",
+      "audience": [
+        "family",
+        "adult"
+      ],
+      "tags": [
+        "christmas",
+        "market"
+      ],
+      "indoor": false,
+      "reservation_expected": null,
+      "age_note": null,
+      "price_note": null,
+      "availability": "continuous",
+      "specific_dates": [],
+      "official_url": "https://www.enosui.com/show_index.php?month=1",
+      "checked_at": "2026-12-02"
+    },
+    {
+      "event_id": "evt_enosui_newyear27",
+      "venue_spot_id": "spot_051",
+      "venue_label": "新江ノ島水族館",
+      "title": "えのすいのお正月飾り",
+      "title_en": "Enosui New Year Decorations",
+      "event_type": "seasonal",
+      "start_date": "2026-12-26",
+      "end_date": "2027-01-07",
+      "schedule_summary": "お正月の期間限定展示",
+      "schedule_summary_en": "Seasonal New Year display",
+      "audience": [
+        "family",
+        "adult"
+      ],
+      "tags": [
+        "aquarium",
+        "winter"
+      ],
+      "indoor": true,
+      "reservation_expected": null,
+      "age_note": null,
+      "price_note": null,
+      "availability": "continuous",
+      "specific_dates": [],
+      "official_url": "https://www.enosui.com/evententry.php?eid=02724",
+      "checked_at": "2026-12-02"
+    },
+    {
+      "event_id": "evt_redbrick_fire27",
+      "venue_spot_id": "spot_084",
+      "venue_label": "横浜赤レンガ倉庫",
+      "title": "横浜消防出初式2027",
+      "title_en": "Yokohama Fire Department New Year Ceremony 2027",
+      "event_type": "family",
+      "start_date": "2027-01-10",
+      "end_date": "2027-01-10",
+      "schedule_summary": "消防の新年行事",
+      "schedule_summary_en": "Fire department New Year event",
+      "audience": [
+        "family",
+        "adult"
+      ],
+      "tags": [
+        "family",
+        "winter"
+      ],
+      "indoor": false,
+      "reservation_expected": null,
+      "age_note": null,
+      "price_note": null,
+      "availability": "continuous",
+      "specific_dates": [],
+      "official_url": "https://www.yokohama-akarenga.jp/event/",
+      "checked_at": "2026-12-02"
+    },
+    {
+      "event_id": "evt_yma_talk27jan",
+      "venue_spot_id": "spot_101",
+      "venue_label": "横浜美術館",
+      "title": "コレクション展ギャラリートーク（1月）",
+      "title_en": "Collection Gallery Talk (January)",
+      "event_type": "exhibition",
+      "start_date": "2027-01-15",
+      "end_date": "2027-01-15",
+      "schedule_summary": "14:00〜14:30。参加条件・観覧料は公式で確認。",
+      "schedule_summary_en": "2–2:30 pm; check participation and admission details.",
+      "audience": [
+        "adult"
+      ],
+      "tags": [
+        "art",
+        "talk"
+      ],
+      "indoor": true,
+      "reservation_expected": null,
+      "age_note": null,
+      "price_note": null,
+      "availability": "continuous",
+      "specific_dates": [],
+      "official_url": "https://yokohama.art.museum/event/yma_collection_gt202701/",
+      "checked_at": "2026-12-02"
+    },
+    {
+      "event_id": "evt_redbrick_nabe27",
+      "venue_spot_id": "spot_084",
+      "venue_label": "横浜赤レンガ倉庫",
+      "title": "酒処 鍋小屋 2027",
+      "title_en": "Nabegoya Hot Pot Festival 2027",
+      "event_type": "festival",
+      "start_date": "2027-01-16",
+      "end_date": "2027-01-31",
+      "schedule_summary": "各地の鍋料理を楽しむ冬の催事",
+      "schedule_summary_en": "Winter hot pot food festival",
+      "audience": [
+        "family",
+        "adult"
+      ],
+      "tags": [
+        "food",
+        "winter"
+      ],
+      "indoor": false,
+      "reservation_expected": null,
+      "age_note": null,
+      "price_note": null,
+      "availability": "continuous",
+      "specific_dates": [],
+      "official_url": "https://www.yokohama-akarenga.jp/event/",
+      "checked_at": "2026-12-02"
     }
   ]
 };

@@ -65,7 +65,7 @@
     const heroMedia=dialog.querySelector('.dialog-media [data-media-spot]');
     return heroMedia?.getAttribute('data-media-spot')===String(spot?.spot_id||'');
   }
-  function shouldUsePlacePhoto(spot){
+  function shouldUsePlacePhoto(spot,context='detail'){
     if(!cfg.placePhotoEnabled || !cfg.placePhotoApiUrl || cfg.placePhotoMode==='off') return false;
     const gp=strategy(spot);
     if(gp.status==='disabled') return false;
@@ -75,15 +75,17 @@
       const provider=spot?.media_strategy?.current_provider || (spot?.hero_image?.type==='ai'?'ai':'unknown');
       return provider==='ai' || spot?.hero_image?.exact_spot===false || hasPinnedPlace(spot);
     }
-    // Public traffic: Google photos are detail-only, and only for a pre-pinned Place ID.
+    // Home spot cards may use a pinned Place ID; never search by name in public traffic.
+    if(context==='home')return displayMode(spot)!=='static' && hasPinnedPlace(spot);
+    // Other public traffic stays detail-only and requires a pre-pinned Place ID.
     if(displayMode(spot)!=='detail_google') return false;
     if(!hasPinnedPlace(spot)) return false;
     if(!isCurrentSpotDetail(spot)) return false;
     return true;
   }
 
-  async function resolvePlacePhoto(spot){
-    if(!shouldUsePlacePhoto(spot)) return null;
+  async function resolvePlacePhoto(spot,context='detail'){
+    if(!shouldUsePlacePhoto(spot,context)) return null;
     const localIndex=runtimeOverrideIndex(spot),placeId=pinnedPlaceId(spot);
     // Never fall back to Text Search for public page views.
     if(!auditMode && !placeId) return null;

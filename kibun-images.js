@@ -106,7 +106,7 @@
   }
 
   function applyNode(node){
-    if(!node?.matches?.('[data-media-spot]')) return;
+    if(!node?.matches?.('[data-media-spot]')||node.dataset.homeSpot==='1'||node.classList.contains('google-places-photo')) return;
     const spot=findSpot(node.getAttribute('data-media-spot')); if(!spot) return;
     const existing=node.querySelector('img');
     const src=initialAssetForSpot(spot,existing?.getAttribute('src')||'');
