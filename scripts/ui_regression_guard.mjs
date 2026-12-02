@@ -14,7 +14,13 @@ const plans = read('plans/index.html');
 const plansCss = read('plans/plans.css');
 const magazineCss = read('magazine/magazine.css');
 
+const home = read('index.html');
+const homeMagazine = home.slice(home.indexOf('<section class="magazine-preview'),home.indexOf('<section class="experience-features'));
+const articleImages = [...homeMagazine.matchAll(/<img src="([^"]+)"/g)].map(m=>m[1]);
 const checks = [
+  ['Home article covers are visible without JavaScript or Places', articleImages.length === 11 && !/data-hero-clean|data-media-spot/.test(homeMagazine) && !home.includes('id="magazine-preview-hero-clean"')],
+  ['All home article covers use distinct existing local assets', new Set(articleImages).size === articleImages.length && articleImages.every(src => src.startsWith('/assets/') || src.startsWith('/images/')) && articleImages.every(src => fs.existsSync(path.join(root,src.slice(1))))],
+
   ['STEP 1 full-bleed mood cards stay enabled', config.includes('kibun-ui-v201909') && config.includes('aspect-ratio:1.38/1!important')],
   ['STEP 1 supporting mood photo stays full-card', config.includes('.mood-card-secondary .mood-photo') && config.includes('inset:0!important')],
   ['Selected mood cards never restore the white text panel', config.includes('.mood-photo-card.selected .vibe-text') && config.includes('background:transparent!important') && config.includes('text-shadow:0 1px 10px rgba(0,0,0,.34)!important')],

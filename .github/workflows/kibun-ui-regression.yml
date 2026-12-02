@@ -6,6 +6,8 @@ on:
     paths:
       - 'config.js'
       - 'app.js'
+      - 'index.html'
+      - 'tests/home-spot-imagery.cjs'
       - 'styles.css'
       - 'assets/mood-v201900/**'
       - 'assets/editorial/parents-eat-well.webp'
@@ -15,6 +17,8 @@ on:
     paths:
       - 'config.js'
       - 'app.js'
+      - 'index.html'
+      - 'tests/home-spot-imagery.cjs'
       - 'styles.css'
       - 'assets/mood-v201900/**'
       - 'assets/editorial/parents-eat-well.webp'
@@ -34,4 +38,6 @@ jobs:
         with:
           node-version: '22'
       - name: Check approved Kibun UI states
-        run: node scripts/ui_regression_guard.mjs
+        run: |
+          node scripts/ui_regression_guard.mjs
+          node tests/home-spot-imagery.cjs
