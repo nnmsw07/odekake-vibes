@@ -68,24 +68,29 @@ function buzzBadge(s){return buzzScore(s)>=90?`<span class="buzz-badge">KIBUN PI
 function imageBadge(i){return !i||i.type==='photo'?'':`<span class="image-badge">${i.label||'イメージ'}</span>`}function imageCredit(i,compact=false){if(!i)return'';if(i.type==='photo'){if(i.credit_required===false||!i.credit)return'';const label=[i.credit,i.license].filter(Boolean).join(' · '),cls=compact?'image-credit compact':'image-credit detail-credit';return i.source_url?`<a class="${cls}" href="${i.source_url}" target="_blank" rel="noopener">Photo: ${label}</a>`:`<span class="${cls}">Photo: ${label}</span>`;}return compact?'':`<p class="image-note">※ ${i.credit||'生成イメージ'}。実在施設の正確な外観・内観を示すものではありません。</p>`;}
 function handleStaticHeroError(img){const node=img?.parentElement;if(!node)return;node.dataset.staticHeroError='1';node.classList.add('image-fallback');img.style.visibility='hidden';node.querySelector('.image-badge')?.remove();node.querySelector('.image-credit')?.remove();if(!node.querySelector('.image-fallback-mark')){const fallback=document.createElement('span');fallback.className='image-fallback-mark';fallback.textContent='画像を準備中';node.appendChild(fallback);}}
 const homeSpotVariants=new Set(['trend','editorialstory','experiencefeature']);
-const homeImageOwners=new Map(),homePhotoRequests=new Set();
+const homePhotoRequests=new Map();
 const HOME_PHOTO_LIMIT=6;
+// Reviewed, activity-specific existing Kibun illustrations. Not venue photographs.
+const HOME_SPOT_IMAGES=Object.freeze({
+  "spot_319": "assets/sns/article-spot-images/japanese-culture-experience-02.webp",
+  "spot_320": "assets/sns/article-spot-images/japanese-culture-experience-03.webp",
+  "spot_318": "assets/sns/article-spot-images/japanese-culture-experience-01.webp",
+  "spot_255": "assets/sns/article-spot-images/make-something-02.webp",
+  "spot_253": "assets/sns/article-spot-images/make-something-01.webp",
+  "spot_249": "assets/sns/article-spot-images/make-something-03.webp",
+  "spot_250": "assets/kibun-images/v2/pottery_hd.webp"
+});
 function imageBlock(s,variant='card'){
   const i=s.hero_image;
-  // Resolve curated imagery before the first <img> is painted, avoiding old-thumb flashes.
-  let curated=window.KibunImages?.initialAssetForSpot?.(s,i?.url||'')||'';
-  let src=curated||i?.url||'';
   const home=homeSpotVariants.has(variant);
-  if(home){
-    const usedByAnother=url=>url&&homeImageOwners.has(url)&&homeImageOwners.get(url)!==s.spot_id;
-    if(usedByAnother(src)&&i?.url&&!usedByAnother(i.url)){curated='';src=i.url;}
-    if(usedByAnother(src)&&i?.type!=='photo')src='';
-    if(src)homeImageOwners.set(src,s.spot_id);
-    if(!src)return `<div class="${variant}-image image-shell image-fallback" data-media-spot="${s.spot_id}" data-home-spot="1"><span class="image-fallback-mark">${escapeHtml(s.name)} · ${vibeEmoji(Object.entries(s.vibes_seed||{}).sort((a,b)=>b[1]-a[1])[0]?.[0])}</span></div>`;
-  }
-  if(!src)return `<div class="${variant}-image image-fallback"><span>${vibeEmoji(Object.entries(s.vibes_seed||{}).sort((a,b)=>b[1]-a[1])[0]?.[0])}</span></div>`;
+  const mapped=home&&i?.type!=='photo'&&window.KibunMedia?.displayMode?.(s)!=='static'?HOME_SPOT_IMAGES[s.spot_id]:'';
+  const curated=mapped||window.KibunImages?.initialAssetForSpot?.(s,i?.url||'')||'';
+  // Never remove a working fallback merely because another card uses it.
+  const src=curated||i?.url||'';
+  const homeAttrs=home?' data-home-spot="1"'+(mapped?' data-home-curated="1"':''):'';
+  if(!src)return `<div class="${variant}-image image-shell image-fallback" data-media-spot="${s.spot_id}"${homeAttrs}><span class="image-fallback-mark">${vibeEmoji(Object.entries(s.vibes_seed||{}).sort((a,b)=>b[1]-a[1])[0]?.[0])}</span></div>`;
   const badge=curated?'<span class="image-badge">イメージ</span>':imageBadge(i);
-  return `<div class="${variant}-image image-shell" data-media-spot="${s.spot_id}"${home?' data-home-spot="1"':''}><img src="${escapeHtml(src)}" alt="${escapeHtml(curated?s.name+'のイメージ':i.alt||s.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="handleStaticHeroError(this)">${badge}${curated?'':variant==='card'?imageCredit(i,true):''}</div>`;
+  return `<div class="${variant}-image image-shell" data-media-spot="${s.spot_id}"${homeAttrs}><img src="${escapeHtml(src)}" alt="${escapeHtml(curated?s.name+'のイメージ':i?.alt||s.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="handleStaticHeroError(this)">${badge}${curated?'':imageCredit(i,true)}</div>`;
 }
 function googleAuthorHtml(authors=[],compact=false){
   if(compact){const a=authors[0];return a?.displayName?`<span class="gmp-author-name">${a.displayName}</span>`:'';}
@@ -102,11 +107,46 @@ function preloadHeroImage(url,timeoutMs=8000){
 }
 async function enhanceOnePlacePhoto(node,root=document){
   if(node.dataset.placeEnhanced)return;const s=findSpot(node.dataset.mediaSpot),context=node.dataset.homeSpot==='1'?'home':'detail';if(!s||!window.KibunMedia?.shouldUsePlacePhoto(s,context))return;
+  // Keep reviewed static artwork on home cards. For other cards, reuse in-flight
+  // requests across repeated appearances, with a six-venue page budget.
+  if(context==='home'&&node.dataset.homeCurated==='1'&&!window.KibunMedia.auditMode)return;
+  let request;
   if(context==='home'&&!window.KibunMedia.auditMode){
-    if(homePhotoRequests.has(s.spot_id)||homePhotoRequests.size>=HOME_PHOTO_LIMIT)return;
-    homePhotoRequests.add(s.spot_id);
+    if(!homePhotoRequests.has(s.spot_id)){
+      if(homePhotoRequests.size>=HOME_PHOTO_LIMIT)return;
+      homePhotoRequests.set(s.spot_id,window.KibunMedia.resolvePlacePhoto(s,context));
+    }
+    request=homePhotoRequests.get(s.spot_id);
+  }else request=window.KibunMedia.resolvePlacePhoto(s,context);
+  node.dataset.placeEnhanced='loading';const p=await request;if(!p?.photoUri){node.dataset.placeEnhanced='fallback';return;}
+  if(context==='home'){
+    // Load the actual replacement element before touching the visible fallback.
+    // This avoids a second lazy load and a blank card with Google attribution.
+    const photo=new Image();
+    photo.alt=s.name+'の写真';photo.referrerPolicy='no-referrer';photo.loading='eager';
+    const ready=await new Promise(resolve=>{
+      let settled=false;const done=ok=>{if(settled)return;settled=true;clearTimeout(timer);resolve(ok);};
+      const timer=setTimeout(()=>done(false),8000);
+      photo.onload=()=>done(photo.naturalWidth>0);photo.onerror=()=>done(false);photo.src=p.photoUri;
+    });
+    if(!ready||!node.isConnected){node.dataset.placeEnhanced='fallback';return;}
+    const previous=node.querySelector('img');
+    const saved=[...node.querySelectorAll('.image-badge,.image-credit,.image-fallback-mark')];
+    const wasFallback=node.classList.contains('image-fallback');
+    const staticError=node.dataset.staticHeroError;
+    photo.onerror=()=>{
+      node.querySelector('.gmp-attribution')?.remove();node.classList.remove('google-places-photo');
+      node.classList.toggle('image-fallback',wasFallback);
+      if(staticError)node.dataset.staticHeroError=staticError;
+      if(previous)photo.replaceWith(previous);else photo.remove();
+      saved.forEach(el=>node.appendChild(el));node.dataset.placeEnhanced='fallback';
+    };
+    if(previous)previous.replaceWith(photo);else node.prepend(photo);
+    node.classList.remove('image-fallback');delete node.dataset.staticHeroError;
+    node.classList.add('google-places-photo');saved.forEach(el=>el.remove());
+    node.querySelector('.gmp-attribution')?.remove();node.insertAdjacentHTML('beforeend',googleAttributionHtml(p,true));
+    node.dataset.placeEnhanced='1';return;
   }
-  node.dataset.placeEnhanced='loading';const p=await window.KibunMedia.resolvePlacePhoto(s,context);if(!p?.photoUri){node.dataset.placeEnhanced='fallback';return;}
   let img=node.querySelector('img');if(!img){img=document.createElement('img');img.loading='lazy';img.referrerPolicy='no-referrer';img.alt=s.name;node.prepend(img);}
   const fallbackSrc=img.getAttribute('src')||img.src||'',fallbackAlt=img.alt||s.name,fallbackOnError=img.onerror;
   if(!(await preloadHeroImage(p.photoUri))){node.dataset.placeEnhanced='fallback';return;}
