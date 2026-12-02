@@ -18,6 +18,8 @@ const home = read('index.html');
 const homeMagazine = home.slice(home.indexOf('<section class="magazine-preview'),home.indexOf('<section class="experience-features'));
 const articleImages = [...homeMagazine.matchAll(/<img src="([^"]+)"/g)].map(m=>m[1]);
 const checks = [
+  ['Home spot and experience card images stay flush at the top with uneven text', /\.trending-card,\.experience-feature-card\s*\{\s*display:flex;\s*flex-direction:column;\s*align-items:stretch;\s*justify-content:flex-start;/.test(styles) && /\.trending-card>\.trending-media,\.experience-feature-card>\.experience-feature-media\s*\{\s*flex:0 0 auto;\s*width:100%;/.test(styles)],
+
   ['Home article covers are visible without JavaScript or Places', articleImages.length === 11 && !/data-hero-clean|data-media-spot/.test(homeMagazine) && !home.includes('id="magazine-preview-hero-clean"')],
   ['All home article covers use distinct existing local assets', new Set(articleImages).size === articleImages.length && articleImages.every(src => src.startsWith('/assets/') || src.startsWith('/images/')) && articleImages.every(src => fs.existsSync(path.join(root,src.slice(1))))],
 

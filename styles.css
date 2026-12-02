@@ -937,3 +937,21 @@ html,body{max-width:100%;overflow-x:clip}
 .candidate-share-box>div{min-width:0}.candidate-share-box small{display:block;font-size:10px;letter-spacing:.12em;font-weight:800;color:#71806d;margin-bottom:5px}.candidate-share-box strong{display:block;font-size:18px;line-height:1.35}.candidate-share-box p{margin:6px 0 0;font-size:12px;line-height:1.6;color:#716f69}.candidate-share-box button{flex:0 0 auto;border:0;border-radius:999px;background:#293b31;color:#fff;padding:13px 17px;font:inherit;font-weight:800;cursor:pointer}.candidate-share-box button span{margin-left:5px}
 .shared-candidate-card{width:100%;border:1px solid rgba(44,57,46,.13);border-radius:20px;background:#fffdf9;padding:17px;text-align:left;color:inherit;display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:start;cursor:pointer}.shared-candidate-num{font:800 12px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:#82917e;padding-top:3px}.shared-candidate-card small{display:block;color:#77746d;font-size:11px;margin-bottom:4px}.shared-candidate-card strong{display:block;font-size:17px;line-height:1.35}.shared-candidate-card em{display:block;margin-top:10px;font-size:12px;font-style:normal;font-weight:800;color:#4c6754}
 @media(max-width:640px){.candidate-share-box{align-items:stretch;flex-direction:column}.candidate-share-box button{width:100%;min-height:48px}.shared-candidate-card{grid-template-columns:34px 1fr}}
+
+/* v20.21.3 — home card media stays flush with the top edge, even with uneven copy. */
+.trending-card,.experience-feature-card{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+}
+.trending-card>.trending-media,.experience-feature-card>.experience-feature-media{
+  flex:0 0 auto;
+  width:100%;
+  min-width:0;
+}
+.trending-card>.trending-copy,.experience-feature-card>.experience-feature-copy{
+  flex:1 1 auto;
+  min-width:0;
+  width:100%;
+}
