@@ -70,24 +70,24 @@ function handleStaticHeroError(img){const node=img?.parentElement;if(!node)retur
 const homeSpotVariants=new Set(['trend','editorialstory','experiencefeature']);
 const homePhotoRequests=new Map();
 const HOME_PHOTO_LIMIT=6;
-// Reviewed, activity-specific existing Kibun illustrations. Not venue photographs.
-const HOME_SPOT_IMAGES=Object.freeze({
-  "spot_319": "assets/sns/article-spot-images/japanese-culture-experience-02.webp",
-  "spot_320": "assets/sns/article-spot-images/japanese-culture-experience-03.webp",
-  "spot_318": "assets/sns/article-spot-images/japanese-culture-experience-01.webp",
-  "spot_255": "assets/sns/article-spot-images/make-something-02.webp",
-  "spot_253": "assets/sns/article-spot-images/make-something-01.webp",
-  "spot_249": "assets/sns/article-spot-images/make-something-03.webp",
-  "spot_250": "assets/kibun-images/v2/pottery_hd.webp"
+// Reviewed, activity-specific Kibun illustrations. Keep the same image across home, results and dialogs. Not venue photographs.
+const APPROVED_SPOT_ILLUSTRATIONS=Object.freeze({
+  "spot_319": "/assets/sns/article-spot-images/japanese-culture-experience-02.webp",
+  "spot_320": "/assets/sns/article-spot-images/japanese-culture-experience-03.webp",
+  "spot_318": "/assets/sns/article-spot-images/japanese-culture-experience-01.webp",
+  "spot_255": "/assets/sns/article-spot-images/make-something-02.webp",
+  "spot_253": "/assets/sns/article-spot-images/make-something-01.webp",
+  "spot_249": "/assets/sns/article-spot-images/make-something-03.webp",
+  "spot_250": "/assets/kibun-images/v2/pottery_hd.webp"
 });
 function imageBlock(s,variant='card'){
   const i=s.hero_image;
   const home=homeSpotVariants.has(variant);
-  const mapped=home&&i?.type!=='photo'&&window.KibunMedia?.displayMode?.(s)!=='static'?HOME_SPOT_IMAGES[s.spot_id]:'';
+  const mapped=i?.type==='ai'&&window.KibunMedia?.displayMode?.(s)!=='static'?APPROVED_SPOT_ILLUSTRATIONS[s.spot_id]:'';
   const curated=mapped||window.KibunImages?.initialAssetForSpot?.(s,i?.url||'')||'';
   // Never remove a working fallback merely because another card uses it.
   const src=curated||i?.url||'';
-  const homeAttrs=home?' data-home-spot="1"'+(mapped?' data-home-curated="1"':''):'';
+  const homeAttrs=(home?' data-home-spot="1"':'')+(mapped?' data-approved-illustration="1"':'');
   if(!src)return `<div class="${variant}-image image-shell image-fallback" data-media-spot="${s.spot_id}"${homeAttrs}><span class="image-fallback-mark">${vibeEmoji(Object.entries(s.vibes_seed||{}).sort((a,b)=>b[1]-a[1])[0]?.[0])}</span></div>`;
   const badge=curated?'<span class="image-badge">イメージ</span>':imageBadge(i);
   return `<div class="${variant}-image image-shell" data-media-spot="${s.spot_id}"${homeAttrs}><img src="${escapeHtml(src)}" alt="${escapeHtml(curated?s.name+'のイメージ':i?.alt||s.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="handleStaticHeroError(this)">${badge}${curated?'':imageCredit(i,true)}</div>`;
@@ -107,9 +107,9 @@ function preloadHeroImage(url,timeoutMs=8000){
 }
 async function enhanceOnePlacePhoto(node,root=document){
   if(node.dataset.placeEnhanced)return;const s=findSpot(node.dataset.mediaSpot),context=node.dataset.homeSpot==='1'?'home':'detail';if(!s||!window.KibunMedia?.shouldUsePlacePhoto(s,context))return;
-  // Keep reviewed static artwork on home cards. For other cards, reuse in-flight
+  // Keep approved spot illustrations on every public app surface. For other home cards, reuse in-flight
   // requests across repeated appearances, with a six-venue page budget.
-  if(context==='home'&&node.dataset.homeCurated==='1'&&!window.KibunMedia.auditMode)return;
+  if(node.dataset.approvedIllustration==='1'&&!window.KibunMedia.auditMode)return;
   let request;
   if(context==='home'&&!window.KibunMedia.auditMode){
     if(!homePhotoRequests.has(s.spot_id)){
