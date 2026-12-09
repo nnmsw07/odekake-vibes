@@ -33,6 +33,42 @@ assert.ok(pinned.includes('approved-static.webp')&&!pinned.includes('data-approv
 mode='detail_google';
 const detail=context.render({spot_id:'spot_319',name:'test',hero_image:{url:'legacy.jpg',type:'ai'}},'dialog');
 assert.ok(detail.includes(context.map.spot_319)&&detail.includes('data-approved-illustration'));
+
+ // Approved images must remain consistent on magazine pages and never call Places.
+ const magazine=fs.readFileSync('magazine/magazine-media.js','utf8');
+ const magazineMap=JSON.parse(magazine.match(/const APPROVED_SPOT_ILLUSTRATIONS=Object\.freeze\((\{[\s\S]*?\})\);/)[1]);
+ assert.deepEqual(magazineMap,JSON.parse(JSON.stringify(context.map)));
+ function fakeImg(id,provider='',src='/images/ai/culture-interior.jpg'){
+   const labels=[];
+   const host={style:{},querySelector:sel=>labels.find(l=>'.'+l.className===sel)||null,appendChild:el=>labels.push(el)};
+   return {dataset:{heroSpot:id,heroClean:'1',photoProvider:provider},alt:'',src,parentElement:host,getAttribute(n){return n==='src'?this.src:null},labels};
+ }
+ const magazineImages=[...ids.map(id=>fakeImg(id)),fakeImg('spot_318','owned','/official.webp'),fakeImg('unknown'),fakeImg('spot_253')];
+ let magazineRequests=0;
+ const doc={querySelectorAll:q=>q==='img[data-hero-spot]'?magazineImages:[],head:{appendChild(){}},createElement:()=>({setAttribute(){}}),querySelector:()=>null};
+ vm.runInNewContext(magazine,{window:{KIBUN_CONFIG:{placePhotoApiUrl:'https://example.test/photo'},getComputedStyle:()=>({position:'relative'})},document:doc,location:{href:'https://example.test/'},fetch:()=>{magazineRequests++;throw Error('Unexpected Places request')}});
+ for(const img of magazineImages.slice(0,ids.length)){
+   assert.equal(img.src,magazineMap[img.dataset.heroSpot]);
+   assert.equal(img.dataset.heroState,'fallback');
+   assert.ok(img.labels.some(l=>l.textContent==='イメージ画像'));
+ }
+ assert.equal(magazineImages[7].src,'/official.webp');
+ assert.ok(!magazineImages[7].dataset.approvedIllustration);
+ assert.equal(magazineImages[8].dataset.heroState,'fallback');
+ magazineImages[9].onerror();
+ assert.equal(magazineImages[9].src,'/images/ai/culture-interior.jpg');
+ assert.equal(magazineRequests,0);
+ for(const [path,expected] of [['magazine/make-something/index.html',4],['magazine/japanese-culture-experience/index.html',6]]){
+   const html=fs.readFileSync(path,'utf8');
+   const tags=(html.match(/<img\b[^>]*data-approved-illustration="1"[^>]*>/g)||[]);
+   assert.equal(tags.length,expected,path);
+   for(const tag of tags){
+     const id=tag.match(/data-hero-spot="([^"]+)"/)[1];
+     assert.ok(tag.includes('src="'+magazineMap[id]+'"')&&tag.includes('data-hero-state="fallback"'),tag);
+   }
+ }
+ console.log('Magazine imagery: same 7 assets, 10 visible static tags, labels, no Google calls, licensed photos and fallback preserved');
+
 const enhanceStart=source.indexOf('async function enhanceOnePlacePhoto('),enhanceEnd=source.indexOf('function enhancePlacePhotos(',enhanceStart);
 assert.ok(enhanceStart>=0&&enhanceEnd>enhanceStart);
 vm.runInContext(source.slice(enhanceStart,enhanceEnd)+';globalThis.enhance=enhanceOnePlacePhoto;',context);
