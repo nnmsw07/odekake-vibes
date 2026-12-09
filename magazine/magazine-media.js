@@ -4,7 +4,16 @@
   const cfg=window.KIBUN_CONFIG||{};
   const endpoint=cfg.placePhotoApiUrl;
   const imgs=[...document.querySelectorAll('img[data-hero-spot]')];
-  // Actual venue photos remain first choice; AI assets are only illustrative fallback.
+  // Preserve licensed venue photos; reviewed Kibun illustrations take precedence over Google requests.
+  const APPROVED_SPOT_ILLUSTRATIONS=Object.freeze({
+  "spot_319": "/assets/sns/article-spot-images/japanese-culture-experience-02.webp",
+  "spot_320": "/assets/sns/article-spot-images/japanese-culture-experience-03.webp",
+  "spot_318": "/assets/sns/article-spot-images/japanese-culture-experience-01.webp",
+  "spot_255": "/assets/sns/article-spot-images/make-something-02.webp",
+  "spot_253": "/assets/sns/article-spot-images/make-something-01.webp",
+  "spot_249": "/assets/sns/article-spot-images/make-something-03.webp",
+  "spot_250": "/assets/kibun-images/v2/pottery_hd.webp"
+});
   const PHOTO_PROVIDERS=new Set(['owned','official_permission','wikimedia_commons','open_license']);
   const trustedUrl=value=>{
     const raw=String(value||'').trim();
@@ -29,7 +38,7 @@
     if(host&&window.getComputedStyle&&window.getComputedStyle(host).position==='static')host.style.position='relative';
   };
   const syntheticNote=img=>{
-    if(!/\/images\/ai\//.test(img.getAttribute('src')||''))return;
+    if(img.dataset.approvedIllustration!=='1'&&!/\/images\/ai\//.test(img.getAttribute('src')||''))return;
     const host=photoHost(img);if(!host||host.querySelector('.kibun-synthetic-photo-note'))return;
     positionHost(host);
     const label=document.createElement('span');
@@ -92,7 +101,20 @@
   const load=async img=>{
     if(img.dataset.heroResolved==='1')return;
     if(preferredPhoto(img))return;
-    if(!endpoint){revealFallback(img);return;}
+    const approved=APPROVED_SPOT_ILLUSTRATIONS[img.dataset.heroSpot];
+    if(approved){
+      const previous=img.getAttribute('src')||'';
+      img.dataset.approvedIllustration='1';
+      img.dataset.heroResolved='1';
+      img.alt=(HERO_SPOTS[img.dataset.heroSpot]?.name||img.alt||'体験')+'のイメージ';
+      if(previous!==approved){
+        img.onerror=()=>{img.onerror=null;img.src=previous;img.dataset.heroResolved='0';revealFallback(img);};
+        img.src=approved;
+      }
+      revealFallback(img);
+      return;
+    }
+    if(!endpoint||cfg.placePhotoEnabled===false||cfg.placePhotoMode==='off'){revealFallback(img);return;}
     const m=HERO_SPOTS[img.dataset.heroSpot];
     if(img.dataset.heroClean==='1')img.dataset.heroState='loading';
     if(!m){revealFallback(img);return;}
