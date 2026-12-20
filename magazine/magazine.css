@@ -382,5 +382,5 @@ img[data-hero-clean="1"][data-hero-state="fallback"]{opacity:1}
 }
 
 /* Approved AI illustrations remain labelled before JavaScript runs. */
-.spot-feature-media:has(>img[data-approved-illustration="1"]),.article-card-media:has(>img[data-approved-illustration="1"]),.article-hero-media:has(>img[data-approved-illustration="1"]){position:relative}
+.spot-feature-media:has(>img[data-approved-illustration="1"]),.article-card-media:has(>img[data-approved-illustration="1"]),.article-hero-media:has(>img[data-approved-illustration="1"]),.article-spot-media:has(>img[data-approved-illustration="1"]),.magazine-preview-media:has(>img[data-approved-illustration="1"]){position:relative}
 .kibun-synthetic-photo-note{position:absolute;right:9px;bottom:9px;z-index:3;background:rgba(255,255,255,.94);color:#333;padding:5px 8px;border-radius:8px;font-size:12px;font-weight:500}

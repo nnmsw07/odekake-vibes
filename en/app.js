@@ -90,7 +90,27 @@ const APPROVED_SPOT_ILLUSTRATIONS=Object.freeze({
   "spot_242": "/assets/kibun-images/approved-202612/kabuki.webp",
   "spot_101": "/assets/kibun-images/approved-202612/gallery.webp",
   "spot_481": "/assets/kibun-images/approved-202612/musical.webp",
-  "spot_256": "/assets/kibun-images/approved-202612/washi.webp"
+  "spot_256": "/assets/kibun-images/approved-202612/washi.webp",
+  "spot_243": "/assets/kibun-images/approved-202612/theatre-curtain.webp",
+  "spot_244": "/assets/kibun-images/approved-202612/traditional-dance-fan.webp",
+  "spot_245": "/assets/kibun-images/approved-202612/contemporary-theatre.webp",
+  "spot_480": "/assets/kibun-images/approved-202612/pipe-organ.webp",
+  "spot_482": "/assets/kibun-images/approved-202612/opera-score.webp",
+  "spot_483": "/assets/kibun-images/approved-202612/revue-costume.webp",
+  "spot_486": "/assets/kibun-images/approved-202612/chamber-music.webp",
+  "spot_487": "/assets/kibun-images/approved-202612/noh-fan.webp",
+  "spot_489": "/assets/kibun-images/approved-202612/family-musical.webp",
+  "spot_416": "/assets/kibun-images/approved-202612/music-box.webp",
+  "spot_050": "/assets/kibun-images/approved-202612/outdoor-sculpture.webp",
+  "spot_053": "/assets/kibun-images/approved-202612/seaside-art.webp",
+  "spot_152": "/assets/kibun-images/approved-202612/abstract-gallery.webp",
+  "spot_153": "/assets/kibun-images/approved-202612/design-exhibition.webp",
+  "spot_436": "/assets/kibun-images/approved-202612/folk-crafts.webp",
+  "spot_304": "/assets/kibun-images/approved-202612/modern-art.webp",
+  "spot_254": "/assets/kibun-images/approved-202612/food-replica.webp",
+  "spot_368": "/assets/kibun-images/approved-202612/glass-engraving.webp",
+  "spot_372": "/assets/kibun-images/approved-202612/custom-notebook.webp",
+  "spot_375": "/assets/kibun-images/approved-202612/plum-syrup.webp"
 });
 function approvedIllustration(s){return s?.hero_image?.type==='ai'&&s?.media_strategy?.display_mode!=='static'?APPROVED_SPOT_ILLUSTRATIONS[s.spot_id]:'';}
 function imageSrc(s){

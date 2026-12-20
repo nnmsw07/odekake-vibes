@@ -7,7 +7,8 @@ let mode='kibun_image',requests=0;
 const context={window:{KibunMedia:{displayMode:()=>mode,shouldUsePlacePhoto:()=>true,auditMode:false,resolvePlacePhoto:()=>{requests++;return Promise.resolve(null)}},KibunImages:{initialAssetForSpot:()=>''}},escapeHtml:String,imageBadge:()=>'<span>イメージ</span>',imageCredit:()=>'',vibeEmoji:()=>'',findSpot:id=>({spot_id:id})};
 vm.createContext(context);vm.runInContext(source.slice(start,end)+';globalThis.render=imageBlock;globalThis.map=APPROVED_SPOT_ILLUSTRATIONS;',context);
 const ids=Object.keys(context.map);
-assert.ok(ids.length>=19);
+assert.ok(ids.length>=39);
+for(const id of ['spot_243','spot_244','spot_245','spot_480','spot_482','spot_483','spot_486','spot_487','spot_489','spot_416','spot_050','spot_053','spot_152','spot_153','spot_436','spot_304','spot_254','spot_368','spot_372','spot_375'])assert.ok(context.map[id],id);
 for(const id of ['spot_246','spot_252','spot_370','spot_019','spot_479','spot_485','spot_484','spot_488','spot_242','spot_101','spot_481','spot_256'])assert.ok(context.map[id],id);
 const variants=['trend','editorialstory','experiencefeature','dialog','card','browse','plan'];
 assert.equal(new Set(ids.map(id=>context.map[id])).size,ids.length);
@@ -71,7 +72,31 @@ assert.ok(detail.includes(context.map.spot_319)&&detail.includes('data-approved-
      assert.ok(tag.includes('src="'+magazineMap[id]+'"')&&tag.includes('data-hero-state="fallback"'),tag);
    }
  }
- console.log('Magazine imagery: same approved assets, visible static tags, labels, no Google calls, licensed photos and fallback preserved');
+ // All mapped HTML placements must show a local, correctly labelled image before JS runs.
+ const path=require('node:path');
+ function htmlFiles(base){return fs.readdirSync(base,{withFileTypes:true}).flatMap(e=>e.isDirectory()?htmlFiles(path.join(base,e.name)):e.name.endsWith('.html')?[path.join(base,e.name)]:[]);}
+ let jpCount=0,enCount=0;
+ for(const [base,english] of [['magazine',false],['en/magazine',true]]){
+   for(const file of htmlFiles(base)){
+     const html=fs.readFileSync(file,'utf8');
+     for(const match of html.matchAll(/(<img\b[^>]*data-hero-spot="([^"]+)"[^>]*>)([^<]*<span\b[^>]*class="kibun-synthetic-photo-note"[^>]*>[^<]*<\/span>)?/g)){
+       const [,tag,id,label]=match;
+       if(!magazineMap[id]||/data-photo-provider="(?:owned|official_permission|wikimedia_commons|open_license)"/.test(tag))continue;
+       assert.ok(tag.includes('src="'+magazineMap[id]+'"')&&tag.includes('data-approved-illustration="1"')&&tag.includes('data-hero-state="fallback"'),file+' '+id);
+       assert.ok(label?.includes(english?'AI illustration':'AIイメージ画像'),file+' missing local-language label '+id);
+       if(english)enCount++;else jpCount++;
+     }
+   }
+ }
+ assert.ok(jpCount>=60&&enCount>7,'Both languages must pre-render approved illustrations');
+ const localized=fakeImg('spot_480');localized.alt='Tokyo Metropolitan Theatre';
+ const enDoc={...doc,documentElement:{lang:'en'},querySelectorAll:q=>q==='img[data-hero-spot]'?[localized]:[]};
+ vm.runInNewContext(magazine,{window:{KIBUN_CONFIG:{placePhotoApiUrl:'https://example.test/photo'},getComputedStyle:()=>({position:'relative'})},document:enDoc,location:{href:'https://example.test/'},fetch:()=>{throw Error('Unexpected Places request')}});
+ assert.ok(localized.alt.includes('not an actual venue or performance photo'));
+ assert.ok(localized.labels.some(l=>l.textContent==='AI illustration'));
+ const css=fs.readFileSync('magazine/magazine.css','utf8');
+ assert.ok(css.includes('.article-spot-media:has(>img[data-approved-illustration="1"])'));
+ console.log('Magazine imagery: '+jpCount+' JA and '+enCount+' EN placements, local static labels, no Google calls, licensed photos and fallback preserved');
 
 const english=fs.readFileSync('en/app.js','utf8');
 const englishStart=english.indexOf('const APPROVED_SPOT_ILLUSTRATIONS='),englishEnd=english.indexOf('function familyChips',englishStart);
