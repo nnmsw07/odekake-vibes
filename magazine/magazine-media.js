@@ -12,7 +12,19 @@
   "spot_255": "/assets/sns/article-spot-images/make-something-02.webp",
   "spot_253": "/assets/sns/article-spot-images/make-something-01.webp",
   "spot_249": "/assets/sns/article-spot-images/make-something-03.webp",
-  "spot_250": "/assets/kibun-images/v2/pottery_hd.webp"
+  "spot_250": "/assets/kibun-images/v2/pottery_hd.webp",
+  "spot_246": "/assets/kibun-images/approved-202612/painting.webp",
+  "spot_252": "/assets/kibun-images/approved-202612/kintsugi.webp",
+  "spot_370": "/assets/kibun-images/approved-202612/ring-making.webp",
+  "spot_019": "/assets/kibun-images/approved-202612/noodle-making.webp",
+  "spot_479": "/assets/kibun-images/approved-202612/ballet.webp",
+  "spot_485": "/assets/kibun-images/approved-202612/orchestra.webp",
+  "spot_484": "/assets/kibun-images/approved-202612/noh.webp",
+  "spot_488": "/assets/kibun-images/approved-202612/jazz.webp",
+  "spot_242": "/assets/kibun-images/approved-202612/kabuki.webp",
+  "spot_101": "/assets/kibun-images/approved-202612/gallery.webp",
+  "spot_481": "/assets/kibun-images/approved-202612/musical.webp",
+  "spot_256": "/assets/kibun-images/approved-202612/washi.webp"
 });
   const PHOTO_PROVIDERS=new Set(['owned','official_permission','wikimedia_commons','open_license']);
   const trustedUrl=value=>{
@@ -42,7 +54,8 @@
     const host=photoHost(img);if(!host||host.querySelector('.kibun-synthetic-photo-note'))return;
     positionHost(host);
     const label=document.createElement('span');
-    label.className='kibun-synthetic-photo-note';label.textContent='イメージ画像';
+    label.className='kibun-synthetic-photo-note';label.textContent=img.dataset.approvedIllustration==='1'?'AIイメージ画像':'イメージ画像';
+    label.title='実在施設・公演の写真ではありません。';
     host.appendChild(label);
   };
   const revealFallback=img=>{
@@ -106,11 +119,10 @@
       const previous=img.getAttribute('src')||'';
       img.dataset.approvedIllustration='1';
       img.dataset.heroResolved='1';
-      img.alt=(HERO_SPOTS[img.dataset.heroSpot]?.name||img.alt||'体験')+'のイメージ';
-      if(previous!==approved){
-        img.onerror=()=>{img.onerror=null;img.src=previous;img.dataset.heroResolved='0';revealFallback(img);};
-        img.src=approved;
-      }
+      img.alt=(HERO_SPOTS[img.dataset.heroSpot]?.name||img.alt||'体験')+'のAIイメージ（実際の施設・公演ではありません）';
+      const fallback=previous!==approved&&previous?previous:(img.dataset.illustrationFallback||'/images/ai/culture-interior.jpg');
+      img.onerror=()=>{img.onerror=null;img.src=fallback;img.dataset.heroResolved='0';revealFallback(img);};
+      if(previous!==approved)img.src=approved;
       revealFallback(img);
       return;
     }

@@ -78,7 +78,19 @@ const APPROVED_SPOT_ILLUSTRATIONS=Object.freeze({
   "spot_255": "/assets/sns/article-spot-images/make-something-02.webp",
   "spot_253": "/assets/sns/article-spot-images/make-something-01.webp",
   "spot_249": "/assets/sns/article-spot-images/make-something-03.webp",
-  "spot_250": "/assets/kibun-images/v2/pottery_hd.webp"
+  "spot_250": "/assets/kibun-images/v2/pottery_hd.webp",
+  "spot_246": "/assets/kibun-images/approved-202612/painting.webp",
+  "spot_252": "/assets/kibun-images/approved-202612/kintsugi.webp",
+  "spot_370": "/assets/kibun-images/approved-202612/ring-making.webp",
+  "spot_019": "/assets/kibun-images/approved-202612/noodle-making.webp",
+  "spot_479": "/assets/kibun-images/approved-202612/ballet.webp",
+  "spot_485": "/assets/kibun-images/approved-202612/orchestra.webp",
+  "spot_484": "/assets/kibun-images/approved-202612/noh.webp",
+  "spot_488": "/assets/kibun-images/approved-202612/jazz.webp",
+  "spot_242": "/assets/kibun-images/approved-202612/kabuki.webp",
+  "spot_101": "/assets/kibun-images/approved-202612/gallery.webp",
+  "spot_481": "/assets/kibun-images/approved-202612/musical.webp",
+  "spot_256": "/assets/kibun-images/approved-202612/washi.webp"
 });
 function imageBlock(s,variant='card'){
   const i=s.hero_image;
@@ -89,8 +101,8 @@ function imageBlock(s,variant='card'){
   const src=curated||i?.url||'';
   const homeAttrs=(home?' data-home-spot="1"':'')+(mapped?' data-approved-illustration="1"':'');
   if(!src)return `<div class="${variant}-image image-shell image-fallback" data-media-spot="${s.spot_id}"${homeAttrs}><span class="image-fallback-mark">${vibeEmoji(Object.entries(s.vibes_seed||{}).sort((a,b)=>b[1]-a[1])[0]?.[0])}</span></div>`;
-  const badge=curated?'<span class="image-badge">イメージ</span>':imageBadge(i);
-  return `<div class="${variant}-image image-shell" data-media-spot="${s.spot_id}"${homeAttrs}><img src="${escapeHtml(src)}" alt="${escapeHtml(curated?s.name+'のイメージ':i?.alt||s.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="handleStaticHeroError(this)">${badge}${curated?'':imageCredit(i,true)}</div>`;
+  const badge=mapped?'<span class="image-badge" title="AI生成のイメージ画像。実在施設・公演の写真ではありません。">AIイメージ</span>':curated?'<span class="image-badge">イメージ</span>':imageBadge(i);
+  return `<div class="${variant}-image image-shell" data-media-spot="${s.spot_id}"${homeAttrs}><img src="${escapeHtml(src)}" alt="${escapeHtml(mapped?s.name+'の体験を想定したAIイメージ（実際の施設・公演ではありません）':curated?s.name+'のイメージ':i?.alt||s.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="handleStaticHeroError(this)">${badge}${curated?'':imageCredit(i,true)}</div>`;
 }
 function googleAuthorHtml(authors=[],compact=false){
   if(compact){const a=authors[0];return a?.displayName?`<span class="gmp-author-name">${a.displayName}</span>`:'';}

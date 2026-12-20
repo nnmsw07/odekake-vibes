@@ -71,16 +71,39 @@ function genericCopy(s){
 }
 function enCopy(s){return enData(s).public_copy||genericCopy(s);}
 function translated(s){return Boolean(enData(s).name&&enData(s).public_copy);}
+const APPROVED_SPOT_ILLUSTRATIONS=Object.freeze({
+  "spot_319": "/assets/sns/article-spot-images/japanese-culture-experience-02.webp",
+  "spot_320": "/assets/sns/article-spot-images/japanese-culture-experience-03.webp",
+  "spot_318": "/assets/sns/article-spot-images/japanese-culture-experience-01.webp",
+  "spot_255": "/assets/sns/article-spot-images/make-something-02.webp",
+  "spot_253": "/assets/sns/article-spot-images/make-something-01.webp",
+  "spot_249": "/assets/sns/article-spot-images/make-something-03.webp",
+  "spot_250": "/assets/kibun-images/v2/pottery_hd.webp",
+  "spot_246": "/assets/kibun-images/approved-202612/painting.webp",
+  "spot_252": "/assets/kibun-images/approved-202612/kintsugi.webp",
+  "spot_370": "/assets/kibun-images/approved-202612/ring-making.webp",
+  "spot_019": "/assets/kibun-images/approved-202612/noodle-making.webp",
+  "spot_479": "/assets/kibun-images/approved-202612/ballet.webp",
+  "spot_485": "/assets/kibun-images/approved-202612/orchestra.webp",
+  "spot_484": "/assets/kibun-images/approved-202612/noh.webp",
+  "spot_488": "/assets/kibun-images/approved-202612/jazz.webp",
+  "spot_242": "/assets/kibun-images/approved-202612/kabuki.webp",
+  "spot_101": "/assets/kibun-images/approved-202612/gallery.webp",
+  "spot_481": "/assets/kibun-images/approved-202612/musical.webp",
+  "spot_256": "/assets/kibun-images/approved-202612/washi.webp"
+});
+function approvedIllustration(s){return s?.hero_image?.type==='ai'&&s?.media_strategy?.display_mode!=='static'?APPROVED_SPOT_ILLUSTRATIONS[s.spot_id]:'';}
 function imageSrc(s){
+  const approved=approvedIllustration(s);if(approved)return approved;
   const url=s?.hero_image?.url||'';
   if(!url) return '';
   if(/^https?:\/\//i.test(url)||url.startsWith('/')) return url;
   return '/'+url.replace(/^\.\//,'');
 }
 function imageBlock(s){
-  const src=imageSrc(s); const alt=escapeHtml(enName(s));
+  const src=imageSrc(s); const approved=approvedIllustration(s); const alt=escapeHtml(enName(s)+(approved?' — AI illustration, not an actual venue or performance photo':''));
   if(!src) return `<div class="image-shell image-fallback"><span>◌</span></div>`;
-  return `<div class="image-shell"><img src="${escapeHtml(src)}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('image-fallback');this.remove()"></div>`;
+  return `<div class="image-shell"><img src="${escapeHtml(src)}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('image-fallback');this.remove()">${approved?'<span class="image-badge" title="Not a photograph of the venue or performance">AI illustration</span>':''}</div>`;
 }
 function familyChips(s){
   const f=s.family_profile||{},chips=[];
