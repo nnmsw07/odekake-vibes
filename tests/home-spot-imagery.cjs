@@ -112,7 +112,7 @@ for(const id of ids){
 }
 for(const [slug,id] of [['artbar-daikanyama','spot_247'],['crea-base-shinjuku','spot_248']]){
   const page=fs.readFileSync('en/spots/'+slug+'/index.html','utf8');
-  assert.ok(page.includes('src="'+magazineMap[id]+'"')&&page.includes('AI illustration — not an actual venue photo.'));
+  assert.ok(page.includes('src="'+magazineMap[id]+'"')&&page.includes('AI illustration — not an actual venue photo.')&&/\<\/div>\s*<p[^>]*>AI illustration — not an actual venue photo\.<\/p>/.test(page));
   assert.ok(page.includes('noindex,follow'),'unreviewed English page stays noindex');
 }
 console.log('English illustrations use the same mapped images and explicit English disclosure');
