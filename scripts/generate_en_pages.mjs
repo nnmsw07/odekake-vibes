@@ -57,6 +57,9 @@ function visitorRows(s){
   if(v.vegan===true) rows.push(['Vegan','Available']);
   return rows;
 }
+// Keep public detail imagery aligned with the runtime map; do not use AI images as actual Place evidence.
+const approvedIllustrations=JSON.parse(fs.readFileSync(path.join(root,'app.js'),'utf8').match(/const APPROVED_SPOT_ILLUSTRATIONS=Object\.freeze\((\{[\s\S]*?\})\);/)[1]);
+const approvedImage=s=>s.hero_image?.type==='ai'&&s.media_strategy?.display_mode!=='static'?approvedIllustrations[s.spot_id]:null;
 const img=s=>{const u=s.hero_image?.url||'';if(!u)return'';return /^https?:\/\//i.test(u)||u.startsWith('/')?u:'/'+u.replace(/^\.\//,'')};
 const SITE_ORIGIN='https://kibuntrip.com';
 const absoluteImage=u=>{if(!u)return SITE_ORIGIN+'/assets/og-kibuntrip.png';try{return new URL(u,SITE_ORIGIN+'/').href}catch{return SITE_ORIGIN+'/assets/og-kibuntrip.png'}};
@@ -91,7 +94,7 @@ function placeSchema(s,url,src){
     ...(s.official_url?{sameAs:[s.official_url]}:{})
   };
 }
-const todayIso=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+const todayIso=()=>new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);
 const perfGenre={ballet:'Ballet',opera:'Opera',musical:'Musical',theater:'Theatre',kabuki:'Kabuki',noh_kyogen:'Noh & Kyogen',classical:'Classical',dance:'Dance',live:'Live music',family:'Family'};
 const perfDate=(a,b)=>{const x=new Date(`${a}T00:00:00`),y=new Date(`${b||a}T00:00:00`),o={month:'short',day:'numeric'};return a===(b||a)?x.toLocaleDateString('en-US',o):`${x.toLocaleDateString('en-US',o)} – ${y.toLocaleDateString('en-US',o)}`};
 function performanceSection(s){if(!s.performance_profile)return'';const today=todayIso(),items=(performanceData.performances||[]).filter(p=>p.venue_spot_id===s.spot_id&&(p.end_date||p.start_date)>=today).sort((a,b)=>a.start_date.localeCompare(b.start_date)).slice(0,4);if(!items.length)return'';return `<section class="performance-detail-section"><div class="performance-detail-head"><div><p class="eyebrow">WHAT’S ON</p><h2>Upcoming performances</h2></div><a href="/en/performances/">All performances →</a></div><div class="performance-mini-list">${items.map(p=>`<article class="performance-mini-card"><div class="performance-mini-date">${esc(perfDate(p.start_date,p.end_date))}</div><div class="performance-mini-copy"><small>${esc(perfGenre[p.genre]||p.genre)}</small><strong>${esc(p.title_en||p.title)}</strong></div><a href="${esc(p.official_url||s.official_url)}" target="_blank" rel="noopener">Official →</a></article>`).join('')}</div><p class="freshness">Performance data checked: ${esc(s.performance_profile.checked_at||'not recorded')}. Recheck times and ticket availability on the official site.</p></section>`} 
@@ -124,10 +127,12 @@ for(const s of spots){
   const chips=familyChips(s),rows=visitorRows(s),src=img(s);
   const robots=full?'index,follow,max-image-preview:large':'noindex,follow';
   const schema=JSON.stringify(placeSchema(s,url,src)).replace(/</g,'\\u003c');
-  const bodyImage=src?`<div class="en-spot-page-hero"><img src="${esc(src)}" alt="${esc(enName(s))}" loading="eager" referrerpolicy="no-referrer"></div>`:'';
+  const illustration=approvedImage(s),bodySrc=illustration||src;
+  const bodyImage=bodySrc?`<div class="en-spot-page-hero"><img src="${esc(bodySrc)}" alt="${esc(enName(s)+(illustration?' — AI illustration, not an actual venue photo':''))}" loading="eager" referrerpolicy="no-referrer">${illustration?'<p class="freshness">AI illustration — not an actual venue photo.</p>':''}</div>`:'';
   const family=chips.length?`<section class="family-support"><p class="eyebrow">FAMILY SUPPORT</p><h2>Useful with a baby or child</h2><div class="detail-family-grid">${chips.map(x=>`<span>${esc(x)}</span>`).join('')}</div>${s.family_profile?.note?`<p class="freshness">${esc(s.family_profile.note)}</p>`:''}</section>`:'';
   const visitor=rows.length?`<section class="fact-box"><h2>International visitor notes</h2><div class="visitor-table">${rows.map(([a,b])=>`<div class="visitor-row"><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}</div></section>`:'';
   const html=`<!doctype html><html lang="en"><head>${commonHead({title:`${enName(s)} | Kibun Trip`,description:copy(s),canonical:url,ja:jp,robots,enAlt:full,image:src})}<script type="application/ld+json">${schema}</script></head><body class="en-site en-spot-page">${header(`/spots/${slug}/`)}<main><article class="shell en-spot-article">${bodyImage}<div class="en-spot-copy"><p class="eyebrow">${esc(location(s))}</p><h1>${esc(enName(s))}</h1><p class="en-spot-lead">${esc(copy(s))}</p>${!full?'<p class="fallback-copy-note">This page uses a short English fallback generated from Kibun’s structured data. It is intentionally noindex until the English copy is hand-edited.</p>':''}${scheduledClosure(s)}${experienceSection(s)}${family}${performanceSection(s)}${eventSection(s)}${visitor}<section class="fact-box"><h2>Access</h2><p>${esc(s.address||'See the official website.')}</p><a class="official-link" href="${esc(s.official_url||'#')}" target="_blank" rel="noopener">Official website →</a></section>${relatedSection(s)}<p class="en-back"><a href="/en/spots/">← All ${spots.length} spots</a></p></div></article></main>${footer}</body></html>`;
   write(path.join(root,'en/spots',slug,'index.html'),html);
 }
 console.log(`English spot pages generated: ${spots.length} total (${spots.filter(translated).length} edited, ${spots.filter(s=>!translated(s)).length} noindex fallbacks)`);
+

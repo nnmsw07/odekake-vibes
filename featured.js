@@ -26,7 +26,7 @@
     const editorial=Number(buzz.visual_appeal||70)*.05+Number(buzz.popularity_momentum||70)*.04;
     return base*.68+freshness*.16+editorial+seasonalFit(s,date)+recentBoost+stableJitter(s.spot_id,date);
   }
-  function withinFeatureWindow(s,date){const p=s?.feature_profile||{},t=new Date(date).getTime();if(p.feature_from&&t<new Date(p.feature_from).getTime())return false;if(p.feature_until&&t>new Date(p.feature_until).getTime())return false;if(Array.isArray(p.months)&&p.months.length&&!p.months.includes(new Date(date).getMonth()+1))return false;return true;}
+  function withinFeatureWindow(s,date){const p=s?.feature_profile||{},t=new Date(date).getTime(),day=new Date(t+9*60*60*1000).toISOString().slice(0,10),av=s?.availability_constraints||{},inRange=r=>(!r.from||day>=r.from)&&(!r.until||day<=r.until);if(av.unavailable_until&&day<av.unavailable_until)return false;if(av.available_ranges?.length&&!av.available_ranges.some(inRange))return false;if(av.unavailable_ranges?.some(inRange))return false;if(p.feature_from&&t<new Date(p.feature_from).getTime())return false;if(p.feature_until&&t>new Date(p.feature_until).getTime())return false;if(Array.isArray(p.months)&&p.months.length&&!p.months.includes(Number(day.slice(5,7))))return false;return true;}
   function selectFeaturedSpots(seed,date=new Date(),limit=6){
     const sorted=(seed?.spots||[]).filter(s=>withinFeatureWindow(s,date)&&featureScore(s,date)>0).map(s=>({s,score:featureScore(s,date),bucket:featureBucket(s),cat:featureCategory(s)})).sort((a,b)=>b.score-a.score);
     const chosen=[],bucketCount={},catCount={};
@@ -40,3 +40,4 @@
   }
   return{selectFeaturedSpots,featureScore,featureBucket,featureCategory,seasonalFit,withinFeatureWindow};
 });
+

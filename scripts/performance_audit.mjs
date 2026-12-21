@@ -25,9 +25,10 @@ for(const s of profiles){
 }
 const required=['ballet','opera','musical','theater','kabuki','noh_kyogen','classical','dance','live','family'];
 for(const g of required)if(!data.performances.some(p=>p.genre===g))errors.push(`genre missing: ${g}`);
-const today=new Date().toISOString().slice(0,10);const upcoming=(data.performances||[]).filter(p=>(p.end_date||p.start_date)>=today);
+const today=new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);const upcoming=(data.performances||[]).filter(p=>(p.end_date||p.start_date)>=today);
 if(upcoming.length<20)warnings.push(`only ${upcoming.length} upcoming performances remain; refresh line-up soon`);
 const summary={version:data.metadata?.version,venues:profiles.length,performances:(data.performances||[]).length,upcoming:upcoming.length,errors,warnings,ok:errors.length===0};
 console.log(`Performance audit ${summary.ok?'PASS':'FAIL'}: ${summary.venues} venues / ${summary.performances} performances / ${summary.upcoming} upcoming / ${errors.length} errors / ${warnings.length} warnings`);
 for(const x of errors)console.error('ERROR',x);for(const x of warnings)console.warn('WARN ',x);
 if(errors.length)process.exit(1);
+

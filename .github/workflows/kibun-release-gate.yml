@@ -19,6 +19,8 @@ jobs:
           node-version: '22'
       - name: Guard approved UI states
         run: node scripts/ui_regression_guard.mjs
+      - name: Check event and seasonal plan visibility
+        run: node tests/schedule-visibility.cjs
       - name: Audit SEO structure and internal links
         run: node scripts/seo_audit.mjs --report seo-audit/release-gate
       - name: Audit RC1 release readiness
@@ -30,3 +32,4 @@ jobs:
           path: |
             seo-audit/release-gate.json
             seo-audit/release-gate.md
+

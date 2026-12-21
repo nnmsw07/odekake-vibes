@@ -7,9 +7,9 @@ let mode='kibun_image',requests=0;
 const context={window:{KibunMedia:{displayMode:()=>mode,shouldUsePlacePhoto:()=>true,auditMode:false,resolvePlacePhoto:()=>{requests++;return Promise.resolve(null)}},KibunImages:{initialAssetForSpot:()=>''}},escapeHtml:String,imageBadge:()=>'<span>イメージ</span>',imageCredit:()=>'',vibeEmoji:()=>'',findSpot:id=>({spot_id:id})};
 vm.createContext(context);vm.runInContext(source.slice(start,end)+';globalThis.render=imageBlock;globalThis.map=APPROVED_SPOT_ILLUSTRATIONS;',context);
 const ids=Object.keys(context.map);
-assert.ok(ids.length>=39);
+assert.ok(ids.length>=41);
 for(const id of ['spot_243','spot_244','spot_245','spot_480','spot_482','spot_483','spot_486','spot_487','spot_489','spot_416','spot_050','spot_053','spot_152','spot_153','spot_436','spot_304','spot_254','spot_368','spot_372','spot_375'])assert.ok(context.map[id],id);
-for(const id of ['spot_246','spot_252','spot_370','spot_019','spot_479','spot_485','spot_484','spot_488','spot_242','spot_101','spot_481','spot_256'])assert.ok(context.map[id],id);
+for(const id of ['spot_247','spot_248','spot_246','spot_252','spot_370','spot_019','spot_479','spot_485','spot_484','spot_488','spot_242','spot_101','spot_481','spot_256'])assert.ok(context.map[id],id);
 const variants=['trend','editorialstory','experiencefeature','dialog','card','browse','plan'];
 assert.equal(new Set(ids.map(id=>context.map[id])).size,ids.length);
 for(const id of ids){
@@ -110,6 +110,11 @@ for(const id of ids){
   assert.ok(!enContext.render({...s,hero_image:{type:'photo',url:'official.jpg'}}).includes('AI illustration'));
   assert.ok(!enContext.render({...s,media_strategy:{display_mode:'static'}}).includes('AI illustration'));
 }
+for(const [slug,id] of [['artbar-daikanyama','spot_247'],['crea-base-shinjuku','spot_248']]){
+  const page=fs.readFileSync('en/spots/'+slug+'/index.html','utf8');
+  assert.ok(page.includes('src="'+magazineMap[id]+'"')&&page.includes('AI illustration — not an actual venue photo.'));
+  assert.ok(page.includes('noindex,follow'),'unreviewed English page stays noindex');
+}
 console.log('English illustrations use the same mapped images and explicit English disclosure');
 
 const enhanceStart=source.indexOf('async function enhanceOnePlacePhoto('),enhanceEnd=source.indexOf('function enhancePlacePhotos(',enhanceStart);
@@ -125,3 +130,4 @@ vm.runInContext(source.slice(enhanceStart,enhanceEnd)+';globalThis.enhance=enhan
   assert.equal(requests,1,'Audit mode may request a photo');
   console.log('Spot imagery: approved unique local assets across 7 variants; static and verified photos preserved; public Google requests blocked for approved images; audit preserved');
 })().catch(error=>{console.error(error);process.exitCode=1});
+
