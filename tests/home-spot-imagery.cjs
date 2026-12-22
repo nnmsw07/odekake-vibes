@@ -7,7 +7,9 @@ let mode='kibun_image',requests=0;
 const context={window:{KibunMedia:{displayMode:()=>mode,shouldUsePlacePhoto:()=>true,auditMode:false,resolvePlacePhoto:()=>{requests++;return Promise.resolve(null)}},KibunImages:{initialAssetForSpot:()=>''}},escapeHtml:String,imageBadge:()=>'<span>イメージ</span>',imageCredit:()=>'',vibeEmoji:()=>'',findSpot:id=>({spot_id:id})};
 vm.createContext(context);vm.runInContext(source.slice(start,end)+';globalThis.render=imageBlock;globalThis.map=APPROVED_SPOT_ILLUSTRATIONS;',context);
 const ids=Object.keys(context.map);
-assert.ok(ids.length>=57);
+assert.ok(ids.length>=93);
+const kidsIds="007 008 013 032 022 028 030 036 035 166 321 130 040 492 167 298 201 202 206 210 292 293 294 295 490 285 299 322 001 100 323 083 073 099 055 409".split(" ").map(id=>"spot_"+id);
+for(const id of kidsIds)assert.ok(context.map[id],id);
 const artIds="066 117 079 168 027 136 174 151 439 440 446 251 386 383 424 430".split(" ").map(id=>"spot_"+id);
 for(const id of artIds)assert.ok(context.map[id],id);
 for(const id of ['spot_243','spot_244','spot_245','spot_480','spot_482','spot_483','spot_486','spot_487','spot_489','spot_416','spot_050','spot_053','spot_152','spot_153','spot_436','spot_304','spot_254','spot_368','spot_372','spot_375'])assert.ok(context.map[id],id);
@@ -65,7 +67,7 @@ assert.ok(detail.includes(context.map.spot_319)&&detail.includes('data-approved-
  magazineImages[ids.length+3].onerror();
  assert.equal(magazineImages[ids.length+3].src,'/images/ai/culture-interior.jpg');
  assert.equal(magazineRequests,0);
- for(const [path,expected] of [['magazine/make-something/index.html',6],['magazine/japanese-culture-experience/index.html',8]]){
+ for(const [path,expected] of [['magazine/make-something/index.html',7],['magazine/japanese-culture-experience/index.html',8]]){
    const html=fs.readFileSync(path,'utf8');
    const tags=(html.match(/<img\b[^>]*data-approved-illustration="1"[^>]*>/g)||[]);
    assert.equal(tags.length,expected,path);
@@ -90,7 +92,7 @@ assert.ok(detail.includes(context.map.spot_319)&&detail.includes('data-approved-
      }
    }
  }
- assert.ok(jpCount>=60&&enCount>7,'Both languages must pre-render approved illustrations');
+ assert.ok(jpCount>=104&&enCount>=26,'Both languages must pre-render approved illustrations');
  const localized=fakeImg('spot_480');localized.alt='Tokyo Metropolitan Theatre';
  const enDoc={...doc,documentElement:{lang:'en'},querySelectorAll:q=>q==='img[data-hero-spot]'?[localized]:[]};
  vm.runInNewContext(magazine,{window:{KIBUN_CONFIG:{placePhotoApiUrl:'https://example.test/photo'},getComputedStyle:()=>({position:'relative'})},document:enDoc,location:{href:'https://example.test/'},fetch:()=>{throw Error('Unexpected Places request')}});
@@ -118,10 +120,12 @@ for(const [slug,id] of [['artbar-daikanyama','spot_247'],['crea-base-shinjuku','
   assert.ok(page.includes('noindex,follow'),'unreviewed English page stays noindex');
 }
 const seed=JSON.parse(fs.readFileSync('seed.json','utf8'));
-for(const id of artIds){
+for(const id of [...artIds,...kidsIds]){
  const spot=seed.spots.find(s=>s.spot_id===id);
  assert.equal(spot.hero_image.type,'ai');
- const html=fs.readFileSync('en/spots/'+spot.slug+'/index.html','utf8');
+ const file='en/spots/'+spot.slug+'/index.html';
+ if(!fs.existsSync(file)){assert.ok(['spot_490','spot_492'].includes(id),'Unexpected missing standalone spot page '+id);continue;}
+ const html=fs.readFileSync(file,'utf8');
  const head=html.split('</head>')[0];
  assert.ok(html.includes('src="'+magazineMap[id]+'"')&&html.includes('AI illustration — not an actual venue photo.'));
  assert.ok(/<\/div>\s*<p[^>]*>AI illustration — not an actual venue photo\.<\/p>/.test(html),id);
