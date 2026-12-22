@@ -113,7 +113,23 @@ const APPROVED_SPOT_ILLUSTRATIONS=Object.freeze({
   "spot_254": "/assets/kibun-images/approved-202612/food-replica.webp",
   "spot_368": "/assets/kibun-images/approved-202612/glass-engraving.webp",
   "spot_372": "/assets/kibun-images/approved-202612/custom-notebook.webp",
-  "spot_375": "/assets/kibun-images/approved-202612/plum-syrup.webp"
+  "spot_375": "/assets/kibun-images/approved-202612/plum-syrup.webp",
+  "spot_066": "/assets/kibun-images/approved-202612/japanese-art-history.webp",
+  "spot_117": "/assets/kibun-images/approved-202612/art-deco-detail.webp",
+  "spot_079": "/assets/kibun-images/approved-202612/art-books.webp",
+  "spot_168": "/assets/kibun-images/approved-202612/childrens-literature.webp",
+  "spot_027": "/assets/kibun-images/approved-202612/sensory-water.webp",
+  "spot_136": "/assets/kibun-images/approved-202612/abstract-light.webp",
+  "spot_174": "/assets/kibun-images/approved-202612/projected-art.webp",
+  "spot_151": "/assets/kibun-images/approved-202612/goldfish-light.webp",
+  "spot_439": "/assets/kibun-images/approved-202612/ceramic-art.webp",
+  "spot_440": "/assets/kibun-images/approved-202612/coastal-architecture.webp",
+  "spot_446": "/assets/kibun-images/approved-202612/narrative-exhibition.webp",
+  "spot_251": "/assets/kibun-images/approved-202612/pottery-wheel.webp",
+  "spot_386": "/assets/kibun-images/approved-202612/clay-trinkets.webp",
+  "spot_383": "/assets/kibun-images/approved-202612/embroidered-patches.webp",
+  "spot_424": "/assets/kibun-images/approved-202612/garden-sculpture.webp",
+  "spot_430": "/assets/kibun-images/approved-202612/optical-illusion.webp"
 });
 function imageBlock(s,variant='card'){
   const i=s.hero_image;
@@ -124,7 +140,7 @@ function imageBlock(s,variant='card'){
   const src=curated||i?.url||'';
   const homeAttrs=(home?' data-home-spot="1"':'')+(mapped?' data-approved-illustration="1"':'');
   if(!src)return `<div class="${variant}-image image-shell image-fallback" data-media-spot="${s.spot_id}"${homeAttrs}><span class="image-fallback-mark">${vibeEmoji(Object.entries(s.vibes_seed||{}).sort((a,b)=>b[1]-a[1])[0]?.[0])}</span></div>`;
-  const badge=mapped?'<span class="image-badge" title="AI生成のイメージ画像。実在施設・公演の写真ではありません。">AIイメージ</span>':curated?'<span class="image-badge">イメージ</span>':imageBadge(i);
+  const badge=mapped?'<span class="image-badge" title="AI生成のイメージ画像。実在施設・公演の写真ではありません。展示作品も実物ではありません。">AIイメージ</span>':curated?'<span class="image-badge">イメージ</span>':imageBadge(i);
   return `<div class="${variant}-image image-shell" data-media-spot="${s.spot_id}"${homeAttrs}><img src="${escapeHtml(src)}" alt="${escapeHtml(mapped?s.name+'の体験を想定したAIイメージ（実際の施設・公演ではありません）':curated?s.name+'のイメージ':i?.alt||s.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="handleStaticHeroError(this)">${badge}${curated?'':imageCredit(i,true)}</div>`;
 }
 function googleAuthorHtml(authors=[],compact=false){

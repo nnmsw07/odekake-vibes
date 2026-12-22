@@ -112,7 +112,23 @@ const APPROVED_SPOT_ILLUSTRATIONS=Object.freeze({
   "spot_254": "/assets/kibun-images/approved-202612/food-replica.webp",
   "spot_368": "/assets/kibun-images/approved-202612/glass-engraving.webp",
   "spot_372": "/assets/kibun-images/approved-202612/custom-notebook.webp",
-  "spot_375": "/assets/kibun-images/approved-202612/plum-syrup.webp"
+  "spot_375": "/assets/kibun-images/approved-202612/plum-syrup.webp",
+  "spot_066": "/assets/kibun-images/approved-202612/japanese-art-history.webp",
+  "spot_117": "/assets/kibun-images/approved-202612/art-deco-detail.webp",
+  "spot_079": "/assets/kibun-images/approved-202612/art-books.webp",
+  "spot_168": "/assets/kibun-images/approved-202612/childrens-literature.webp",
+  "spot_027": "/assets/kibun-images/approved-202612/sensory-water.webp",
+  "spot_136": "/assets/kibun-images/approved-202612/abstract-light.webp",
+  "spot_174": "/assets/kibun-images/approved-202612/projected-art.webp",
+  "spot_151": "/assets/kibun-images/approved-202612/goldfish-light.webp",
+  "spot_439": "/assets/kibun-images/approved-202612/ceramic-art.webp",
+  "spot_440": "/assets/kibun-images/approved-202612/coastal-architecture.webp",
+  "spot_446": "/assets/kibun-images/approved-202612/narrative-exhibition.webp",
+  "spot_251": "/assets/kibun-images/approved-202612/pottery-wheel.webp",
+  "spot_386": "/assets/kibun-images/approved-202612/clay-trinkets.webp",
+  "spot_383": "/assets/kibun-images/approved-202612/embroidered-patches.webp",
+  "spot_424": "/assets/kibun-images/approved-202612/garden-sculpture.webp",
+  "spot_430": "/assets/kibun-images/approved-202612/optical-illusion.webp"
 });
 function approvedIllustration(s){return s?.hero_image?.type==='ai'&&s?.media_strategy?.display_mode!=='static'?APPROVED_SPOT_ILLUSTRATIONS[s.spot_id]:'';}
 function imageSrc(s){
@@ -125,7 +141,7 @@ function imageSrc(s){
 function imageBlock(s){
   const src=imageSrc(s); const approved=approvedIllustration(s); const alt=escapeHtml(enName(s)+(approved?' — AI illustration, not an actual venue or performance photo':''));
   if(!src) return `<div class="image-shell image-fallback"><span>◌</span></div>`;
-  return `<div class="image-shell"><img src="${escapeHtml(src)}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('image-fallback');this.remove()">${approved?'<span class="image-badge" title="Not a photograph of the venue or performance">AI illustration</span>':''}</div>`;
+  return `<div class="image-shell"><img src="${escapeHtml(src)}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('image-fallback');this.remove()">${approved?'<span class="image-badge" title="Not a photograph of the venue, performance or exhibits">AI illustration</span>':''}</div>`;
 }
 function familyChips(s){
   const f=s.family_profile||{},chips=[];

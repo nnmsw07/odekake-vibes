@@ -33,7 +33,7 @@ def set_attr(tag, key, value):
 def sync_page(text, approved, english, version):
     count = 0
     label = ('AI illustration' if english else 'AIイメージ画像')
-    title = ('Not an actual venue or performance photo.' if english else '実在施設・公演の写真ではありません。')
+    title = ('Not an actual venue, performance or exhibit photo.' if english else '実在施設・公演の写真ではありません。展示作品も実物ではありません。')
     suffix = ' — AI illustration, not an actual venue or performance photo' if english else 'のAIイメージ（実際の施設・公演ではありません）'
 
     def replace(match):

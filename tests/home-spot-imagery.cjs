@@ -7,7 +7,9 @@ let mode='kibun_image',requests=0;
 const context={window:{KibunMedia:{displayMode:()=>mode,shouldUsePlacePhoto:()=>true,auditMode:false,resolvePlacePhoto:()=>{requests++;return Promise.resolve(null)}},KibunImages:{initialAssetForSpot:()=>''}},escapeHtml:String,imageBadge:()=>'<span>イメージ</span>',imageCredit:()=>'',vibeEmoji:()=>'',findSpot:id=>({spot_id:id})};
 vm.createContext(context);vm.runInContext(source.slice(start,end)+';globalThis.render=imageBlock;globalThis.map=APPROVED_SPOT_ILLUSTRATIONS;',context);
 const ids=Object.keys(context.map);
-assert.ok(ids.length>=41);
+assert.ok(ids.length>=57);
+const artIds="066 117 079 168 027 136 174 151 439 440 446 251 386 383 424 430".split(" ").map(id=>"spot_"+id);
+for(const id of artIds)assert.ok(context.map[id],id);
 for(const id of ['spot_243','spot_244','spot_245','spot_480','spot_482','spot_483','spot_486','spot_487','spot_489','spot_416','spot_050','spot_053','spot_152','spot_153','spot_436','spot_304','spot_254','spot_368','spot_372','spot_375'])assert.ok(context.map[id],id);
 for(const id of ['spot_247','spot_248','spot_246','spot_252','spot_370','spot_019','spot_479','spot_485','spot_484','spot_488','spot_242','spot_101','spot_481','spot_256'])assert.ok(context.map[id],id);
 const variants=['trend','editorialstory','experiencefeature','dialog','card','browse','plan'];
@@ -114,6 +116,16 @@ for(const [slug,id] of [['artbar-daikanyama','spot_247'],['crea-base-shinjuku','
   const page=fs.readFileSync('en/spots/'+slug+'/index.html','utf8');
   assert.ok(page.includes('src="'+magazineMap[id]+'"')&&page.includes('AI illustration — not an actual venue photo.')&&/\<\/div>\s*<p[^>]*>AI illustration — not an actual venue photo\.<\/p>/.test(page));
   assert.ok(page.includes('noindex,follow'),'unreviewed English page stays noindex');
+}
+const seed=JSON.parse(fs.readFileSync('seed.json','utf8'));
+for(const id of artIds){
+ const spot=seed.spots.find(s=>s.spot_id===id);
+ assert.equal(spot.hero_image.type,'ai');
+ const html=fs.readFileSync('en/spots/'+spot.slug+'/index.html','utf8');
+ const head=html.split('</head>')[0];
+ assert.ok(html.includes('src="'+magazineMap[id]+'"')&&html.includes('AI illustration — not an actual venue photo.'));
+ assert.ok(/<\/div>\s*<p[^>]*>AI illustration — not an actual venue photo\.<\/p>/.test(html),id);
+ assert.ok(!head.includes(magazineMap[id]),'Conceptual artwork must not become venue metadata: '+id);
 }
 console.log('English illustrations use the same mapped images and explicit English disclosure');
 

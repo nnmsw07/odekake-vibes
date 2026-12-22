@@ -47,7 +47,23 @@
   "spot_254": "/assets/kibun-images/approved-202612/food-replica.webp",
   "spot_368": "/assets/kibun-images/approved-202612/glass-engraving.webp",
   "spot_372": "/assets/kibun-images/approved-202612/custom-notebook.webp",
-  "spot_375": "/assets/kibun-images/approved-202612/plum-syrup.webp"
+  "spot_375": "/assets/kibun-images/approved-202612/plum-syrup.webp",
+  "spot_066": "/assets/kibun-images/approved-202612/japanese-art-history.webp",
+  "spot_117": "/assets/kibun-images/approved-202612/art-deco-detail.webp",
+  "spot_079": "/assets/kibun-images/approved-202612/art-books.webp",
+  "spot_168": "/assets/kibun-images/approved-202612/childrens-literature.webp",
+  "spot_027": "/assets/kibun-images/approved-202612/sensory-water.webp",
+  "spot_136": "/assets/kibun-images/approved-202612/abstract-light.webp",
+  "spot_174": "/assets/kibun-images/approved-202612/projected-art.webp",
+  "spot_151": "/assets/kibun-images/approved-202612/goldfish-light.webp",
+  "spot_439": "/assets/kibun-images/approved-202612/ceramic-art.webp",
+  "spot_440": "/assets/kibun-images/approved-202612/coastal-architecture.webp",
+  "spot_446": "/assets/kibun-images/approved-202612/narrative-exhibition.webp",
+  "spot_251": "/assets/kibun-images/approved-202612/pottery-wheel.webp",
+  "spot_386": "/assets/kibun-images/approved-202612/clay-trinkets.webp",
+  "spot_383": "/assets/kibun-images/approved-202612/embroidered-patches.webp",
+  "spot_424": "/assets/kibun-images/approved-202612/garden-sculpture.webp",
+  "spot_430": "/assets/kibun-images/approved-202612/optical-illusion.webp"
 });
   const PHOTO_PROVIDERS=new Set(['owned','official_permission','wikimedia_commons','open_license']);
   const trustedUrl=value=>{
@@ -79,7 +95,7 @@
     if(host.querySelector('.kibun-synthetic-photo-note'))return;
     const label=document.createElement('span');
     label.className='kibun-synthetic-photo-note';label.textContent=english?(img.dataset.approvedIllustration==='1'?'AI illustration':'Illustrative image'):(img.dataset.approvedIllustration==='1'?'AIイメージ画像':'イメージ画像');
-    label.title=english?'Not an actual venue or performance photo.':'実在施設・公演の写真ではありません。';
+    label.title=english?'Not an actual venue, performance or exhibit photo.':'実在施設・公演の写真ではありません。展示作品も実物ではありません。';
     host.appendChild(label);
   };
   const revealFallback=img=>{
