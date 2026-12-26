@@ -77,7 +77,7 @@
     return day >= from && day <= until;
   }
 
-  function availabilityConstraintReason(avc, ctx) {
+  function availabilityConstraintReason(avc, ctx = {}) {
     if (!avc || !Object.keys(avc).length) return null;
     const now = ctx.currentDate ? new Date(ctx.currentDate) : new Date();
     if (avc.unavailable_until) {
@@ -353,6 +353,7 @@
     recommend,
     baseScores,
     hardFilterReason,
+    availabilityConstraintReason,
     shoppingIntentEligible,
     vibeMatchScore,
     ageFitScore,

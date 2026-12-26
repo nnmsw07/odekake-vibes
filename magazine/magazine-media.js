@@ -99,7 +99,11 @@
   "spot_073": "/assets/kibun-images/approved-202612/flower-park-play.webp",
   "spot_099": "/assets/kibun-images/approved-202612/mall-play-corner.webp",
   "spot_055": "/assets/kibun-images/approved-202612/learning-discovery-play.webp",
-  "spot_409": "/assets/kibun-images/approved-202612/green-hills-play.webp"
+  "spot_409": "/assets/kibun-images/approved-202612/green-hills-play.webp",
+  "spot_002": "/assets/kibun-images/approved-202612/piano-keys-experience.webp",
+  "spot_373": "/assets/kibun-images/approved-202612/cacao-chocolate-experience.webp",
+  "spot_376": "/assets/kibun-images/approved-202612/watch-movement-experience.webp",
+  "spot_379": "/assets/kibun-images/approved-202612/udon-dough-experience.webp"
 });
   const PHOTO_PROVIDERS=new Set(['owned','official_permission','wikimedia_commons','open_license']);
   const trustedUrl=value=>{

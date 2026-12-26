@@ -7,7 +7,7 @@ let mode='kibun_image',requests=0;
 const context={window:{KibunMedia:{displayMode:()=>mode,shouldUsePlacePhoto:()=>true,auditMode:false,resolvePlacePhoto:()=>{requests++;return Promise.resolve(null)}},KibunImages:{initialAssetForSpot:()=>''}},escapeHtml:String,imageBadge:()=>'<span>イメージ</span>',imageCredit:()=>'',vibeEmoji:()=>'',findSpot:id=>({spot_id:id})};
 vm.createContext(context);vm.runInContext(source.slice(start,end)+';globalThis.render=imageBlock;globalThis.map=APPROVED_SPOT_ILLUSTRATIONS;',context);
 const ids=Object.keys(context.map);
-assert.ok(ids.length>=93);
+assert.ok(ids.length>=97);
 const kidsIds="007 008 013 032 022 028 030 036 035 166 321 130 040 492 167 298 201 202 206 210 292 293 294 295 490 285 299 322 001 100 323 083 073 099 055 409".split(" ").map(id=>"spot_"+id);
 for(const id of kidsIds)assert.ok(context.map[id],id);
 const artIds="066 117 079 168 027 136 174 151 439 440 446 251 386 383 424 430".split(" ").map(id=>"spot_"+id);
@@ -120,7 +120,9 @@ for(const [slug,id] of [['artbar-daikanyama','spot_247'],['crea-base-shinjuku','
   assert.ok(page.includes('noindex,follow'),'unreviewed English page stays noindex');
 }
 const seed=JSON.parse(fs.readFileSync('seed.json','utf8'));
-for(const id of [...artIds,...kidsIds]){
+const newExperienceIds=['spot_002','spot_373','spot_376','spot_379'];
+for(const id of [...artIds,...kidsIds,...newExperienceIds]){
+ assert.ok(context.map[id],id);
  const spot=seed.spots.find(s=>s.spot_id===id);
  assert.equal(spot.hero_image.type,'ai');
  const file='en/spots/'+spot.slug+'/index.html';

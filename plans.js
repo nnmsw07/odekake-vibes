@@ -2,7 +2,7 @@
   if(typeof module==='object'&&module.exports)module.exports=factory(require('./recommender.js'));
   else root.KibunPlans=factory(root.OdekakeRecommender);
 })(typeof globalThis!=='undefined'?globalThis:this,function(Recommender){
-  const {baseScores,hardFilterReason}=Recommender||{};
+  const {baseScores,hardFilterReason,availabilityConstraintReason}=Recommender||{};
   const clamp=(x,lo=0,hi=100)=>Math.max(lo,Math.min(hi,x));
   function spotMap(seed){return new Map((seed.spots||[]).map(s=>[s.spot_id,s]));}
   function areaKey(s){
@@ -174,7 +174,7 @@
     return null;
   }
   function buildOne(seed,r,ctx,used,allPrimaryIds,opts){
-    const map=spotMap(seed),primary=map.get(r.spot_id);if(!primary)return null;
+    const map=spotMap(seed),primary=map.get(r.spot_id);if(!primary||availabilityConstraintReason?.(primary.availability_constraints,ctx))return null;
     const displayMinutes=Number(opts.displayMinutes||ctx.availableMinutes||180),requestedLabel=requestedDurationLabel(displayMinutes),overnightEligible=!!ctx.allowOvernight&&displayMinutes>=480;
     const base={plan_id:`plan_${r.slot||primary.spot_id}`,slot:r.slot,slot_label:r.slot_label,score:Number(r.scores?.overall||70),travel_minutes:r.travel_minutes??null,why:r.why||[],primary_spot_id:primary.spot_id,requested_minutes:displayMinutes};
     if(primary.overnight&&!overnightEligible)return null;

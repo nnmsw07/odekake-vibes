@@ -11,7 +11,7 @@ assert.ok(r.recommendations[0].scores.vibe >= 70);
 assert.equal(r.recommendations.length,10);
 assert.equal(new Set(r.recommendations.map(x=>x.spot_id)).size,r.recommendations.length);
 assert.equal(r.recommendations[0].slot,'best_match');
-assert.ok(r.recommendations.slice(3).every(x=>x.slot==='more'));
+assert.deepEqual(r.recommendations.slice(3).map(x=>x.slot),Array.from({length:7},(_,i)=>`more_${i+4}`));
 
 // New nature/water data should meaningfully enter the ranking.
 r = R.recommend(seed,{selectedVibes:['nature','waterside','extraordinary'],childAgeMonths:15,weather:'hot',availableMinutes:360});

@@ -76,3 +76,42 @@ const spot={availability_constraints:{available_ranges:[{from:'2026-05-15',until
 assert.equal(withinFeatureWindow(spot,'2026-09-30T14:59:00Z'),true);
 assert.equal(withinFeatureWindow(spot,'2026-09-30T15:01:00Z'),false);
 console.log('Schedule visibility PASS: JST midnight, reopened tabs, specific dates, 7-day filter, season and audience filters');
+
+// Real catalog: season-limited search, detail and directory must share the same rules.
+const {availabilityConstraintReason,hardFilterReason,recommend}=require('../recommender.js');
+const seed=JSON.parse(read('seed.json')),catalogSpot=id=>seed.spots.find(s=>s.spot_id===id);
+const winter='2026-12-26T00:00:00+09:00';
+const summer='2026-08-01T12:00:00+09:00';
+for(const id of ['spot_442','spot_443','spot_447','spot_449','spot_183','spot_185']){
+ const s=catalogSpot(id),av=s.availability_constraints;
+ assert.ok(availabilityConstraintReason(av,{currentDate:winter}),id);
+ assert.equal(availabilityConstraintReason(av,{currentDate:summer}),null,id);
+ assert.ok(hardFilterReason(s,{currentDate:winter,allowOvernight:true,includeBrowseOnly:true}),id);
+}
+assert.ok(availabilityConstraintReason(catalogSpot('spot_286').availability_constraints,{currentDate:winter}));
+assert.equal(availabilityConstraintReason(catalogSpot('spot_193').availability_constraints,{currentDate:winter}),null);
+assert.equal(availabilityConstraintReason(catalogSpot('spot_443').availability_constraints,{currentDate:'2026-09-13T14:59:59Z'}),null);
+assert.ok(availabilityConstraintReason(catalogSpot('spot_443').availability_constraints,{currentDate:'2026-09-13T15:00:00Z'}));
+for(const file of ['app.js','en/app.js']){
+ const source=read(file),start=source.indexOf('function spotAvailable('),end=source.indexOf('\nfunction ',start+10);
+ const context={Date:Clock,availabilityConstraintReason,recommender:{availabilityConstraintReason}};
+ vm.runInNewContext(source.slice(start,end),context);
+ assert.equal(context.spotAvailable(catalogSpot('spot_443'),winter),false);
+ assert.equal(context.spotAvailable(catalogSpot('spot_443'),summer),true);
+ assert.equal(context.spotAvailable(catalogSpot('spot_002'),winter),true);
+ const browse=source.slice(source.indexOf('function renderBrowseGrid('),source.indexOf('function openBrowse(',source.indexOf('function renderBrowseGrid(')));
+ assert.match(browse,/filter\(s=>spotAvailable\(s\)/);
+}
+const window={OdekakeRecommender:{availabilityConstraintReason},setInterval(){}};
+const row=s=>({dataset:{availability:JSON.stringify(s.availability_constraints||{})},hidden:false});
+const rows=[row(catalogSpot('spot_443')),row(catalogSpot('spot_447')),row(catalogSpot('spot_002'))];
+const warning=row(catalogSpot('spot_443')),toggle={checked:false,addEventListener(_n,fn){this.change=fn}},count={};
+const document={querySelectorAll:()=>[warning],getElementById:id=>({spotDirectoryList:{querySelectorAll:()=>rows},includeUnavailable:toggle,directoryActiveCount:count}[id]),addEventListener(){}};
+now=Date.parse(winter);vm.runInNewContext(read('spot-directory-availability.js'),{window,document,Date:Clock});
+assert.deepEqual(rows.map(r=>r.hidden),[true,true,false]);assert.equal(warning.hidden,false);assert.equal(count.textContent,'1スポット');
+toggle.checked=true;toggle.change();assert.deepEqual(rows.map(r=>r.hidden),[false,false,false]);
+for(const path of ['spots-index.html','spots/index.html','en/spots/index.html']){
+ const html=read(path);assert.match(html,/id="includeUnavailable"/);assert.match(html,/data-availability=.*?2026-07-17/);
+ assert.match(html,/spot-directory-availability\.js/);
+}
+console.log('Seasonal spots PASS: 6 real seasonal records, JST close boundary, temporary closure, JA/EN browse, archival toggle and warning');

@@ -164,7 +164,11 @@ const APPROVED_SPOT_ILLUSTRATIONS=Object.freeze({
   "spot_073": "/assets/kibun-images/approved-202612/flower-park-play.webp",
   "spot_099": "/assets/kibun-images/approved-202612/mall-play-corner.webp",
   "spot_055": "/assets/kibun-images/approved-202612/learning-discovery-play.webp",
-  "spot_409": "/assets/kibun-images/approved-202612/green-hills-play.webp"
+  "spot_409": "/assets/kibun-images/approved-202612/green-hills-play.webp",
+  "spot_002": "/assets/kibun-images/approved-202612/piano-keys-experience.webp",
+  "spot_373": "/assets/kibun-images/approved-202612/cacao-chocolate-experience.webp",
+  "spot_376": "/assets/kibun-images/approved-202612/watch-movement-experience.webp",
+  "spot_379": "/assets/kibun-images/approved-202612/udon-dough-experience.webp"
 });
 function approvedIllustration(s){return s?.hero_image?.type==='ai'&&s?.media_strategy?.display_mode!=='static'?APPROVED_SPOT_ILLUSTRATIONS[s.spot_id]:'';}
 function imageSrc(s){
@@ -208,9 +212,9 @@ function visitorRows(s){
   return rows;
 }
 function vibeTop(s,n=3){return Object.entries(s.vibes_seed||{}).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,n).map(([k])=>VIBES[k]?.name||k);}
+function spotAvailable(s,date=new Date()){return !(recommender.availabilityConstraintReason?recommender.availabilityConstraintReason(s.availability_constraints,{currentDate:date}):recommender.hardFilterReason({availability_constraints:s.availability_constraints},{currentDate:date,allowOvernight:true,includeBrowseOnly:true}))}
 function activeClosure(s){
-  const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  return (s.availability_constraints?.unavailable_ranges||[]).find(r=>day>=(r.from||'0000-01-01')&&day<=(r.until||'9999-12-31'))||null;
+  return spotAvailable(s)?null:{note:'Outside the confirmed opening or event period. Please check the official website for the latest schedule.'};
 }
 function slotLabel(slot){return ({best_match:'Best match',adventure:'A little different',easy:'Easy pace'})[slot]||'Pick';}
 function englishWhy(s,rec){
@@ -279,7 +283,7 @@ async function resolveTravel(){
   if(!origin||!max||!travel) return {map:{},required:false};
   $('locationStatus').textContent='Estimating travel times…';
   const ctx0={audience:selectedAudience,selectedVibes,childAgeMonths:selectedAudience==='family'?$('ageSelect').value:null,weather:$('weatherSelect').value,availableMinutes:Number($('timeSelect').value),allowOvernight:false};
-  const ranked=spots.map(s=>[s,recommender.baseScores(s,ctx0).overall]).sort((a,b)=>b[1]-a[1]).slice(0,80).map(x=>x[0]);
+  const ranked=spots.filter(s=>spotAvailable(s)).map(s=>[s,recommender.baseScores(s,ctx0).overall]).sort((a,b)=>b[1]-a[1]).slice(0,80).map(x=>x[0]);
   const result=await travel.getTimes(ranked,origin,$('travelModeSelect').value);
   travelMinutesBySpot=result?.times||{};lastTravelProvider=result?.provider||null;
   $('locationStatus').textContent=lastTravelProvider==='google_routes'?'Travel times ready':'Approximate travel times ready';
@@ -344,7 +348,7 @@ function renderBrowseFilters(){
 }
 function renderBrowseGrid(){
   const q=String($('browseSearch').value||'').trim().toLowerCase();
-  const matched=spots.filter(s=>regionMatch(s,browseRegion)&&categoryMatch(s,browseCategory)&&(!q||`${enName(s)} ${s.name||''} ${enLocation(s)} ${s.city||''} ${s.prefecture||''}`.toLowerCase().includes(q)));
+  const matched=spots.filter(s=>spotAvailable(s)&&regionMatch(s,browseRegion)&&categoryMatch(s,browseCategory)&&(!q||`${enName(s)} ${s.name||''} ${enLocation(s)} ${s.city||''} ${s.prefecture||''}`.toLowerCase().includes(q)));
   $('browseCount').textContent=`${matched.length} spot${matched.length===1?'':'s'}${matched.length>120?' · showing first 120':''}`;
   $('browseGrid').innerHTML=matched.slice(0,120).map(s=>`<button type="button" class="browse-spot-card" data-browse-open="${s.spot_id}"><span class="browse-spot-icon">${s.family_profile?.kids_space?'◉':s.family_profile?.floor_seating?'▱':Number(s.vibes_seed?.food||0)>=80?'◇':'○'}</span><span class="browse-spot-copy"><strong>${escapeHtml(enName(s))}</strong><small>${escapeHtml(enLocation(s))}${translated(s)?'':' · English fallback'}</small></span><span class="browse-spot-arrow">›</span></button>`).join('')||'<div class="browse-empty">No spots match these filters yet.</div>';
   $('browseGrid').querySelectorAll('[data-browse-open]').forEach(x=>x.addEventListener('click',()=>openSpot(x.dataset.browseOpen)));
@@ -389,5 +393,13 @@ document.querySelectorAll('[data-quick-category]').forEach(x=>x.addEventListener
 
 if($('favoriteCount'))$('favoriteCount').textContent=favorites.size;
 renderAudience();updateAudienceUi();renderVibes();renderBrowseFilters();renderPerformancePreview();const initialParams=new URLSearchParams(location.search);const initialSpot=initialParams.get('spot');if(initialSpot&&spots.some(s=>s.spot_id===initialSpot))setTimeout(()=>openSpot(initialSpot),80);
+let visibleSpotDay=localIsoDate();
+function refreshSpotVisibility(){
+  const day=localIsoDate();if(day===visibleSpotDay)return;
+  visibleSpotDay=day;renderPerformancePreview();
+  if($('browseDialog')?.open)renderBrowseGrid();
+}
+document.addEventListener('visibilitychange',refreshSpotVisibility);
+window.setInterval(refreshSpotVisibility,60000);
 })();
 
