@@ -2,7 +2,7 @@
   if(typeof module==='object'&&module.exports)module.exports=factory(require('./recommender.js'));
   else root.KibunPlans=factory(root.OdekakeRecommender);
 })(typeof globalThis!=='undefined'?globalThis:this,function(Recommender){
-  const {baseScores,hardFilterReason,availabilityConstraintReason}=Recommender||{};
+  const {baseScores,hardFilterReason,availabilityConstraintReason,vibeScore}=Recommender||{};
   const clamp=(x,lo=0,hi=100)=>Math.max(lo,Math.min(hi,x));
   function spotMap(seed){return new Map((seed.spots||[]).map(s=>[s.spot_id,s]));}
   function areaKey(s){
@@ -72,6 +72,7 @@
     return (seed.spots||[]).filter(s=>{
       if(s.spot_id===primary.spot_id||used.has(s.spot_id)||groupKey(s)===groupKey(primary)||!samePlanArea(primary,s))return false;
       if(!eligible(s,companionContext(ctx),!!opts.allowOvernight))return false;
+      if(ctx.selectedVibes?.includes('comfortable')&&vibeScore&&vibeScore(s,'comfortable',ctx)<55)return false;
       const stay=Number(s.stay_minutes_seed||120);if(stay>Math.max(60,remaining+25)||stay<35)return false;
       if(!opts.allowSameKind&&categoryKind(s)===primaryKind&&!isMealSpot(s))return false;
       if(opts.mealOnly&&!isMealSpot(s))return false;
@@ -161,12 +162,14 @@
   }
   function curatedPlanForPrimary(seed,primary,r,ctx,displayMinutes,used,allPrimaryIds){
     const map=spotMap(seed),selected=ctx.selectedVibes||[],aud=ctx.audience||'family';
-    const choices=CURATED_PLANS.filter(p=>p.spots[0]===primary.spot_id&&p.aud.includes(aud)&&displayMinutes>=p.min&&displayMinutes<=p.max&&(!selected.length||p.vibes.some(v=>selected.includes(v))));
+    const activities=selected.filter(v=>v!=='comfortable');
+    const choices=CURATED_PLANS.filter(p=>p.spots[0]===primary.spot_id&&p.aud.includes(aud)&&displayMinutes>=p.min&&displayMinutes<=p.max&&(!activities.length||p.vibes.some(v=>activities.includes(v))));
     for(const bp of choices){
       const spots=bp.spots.map(id=>map.get(id));if(spots.some(x=>!x))continue;
       if(spots.some((s,i)=>i>0&&(used.has(s.spot_id)||(allPrimaryIds.has(s.spot_id)&&s.spot_id!==primary.spot_id))))continue;
       const overnight=bp.overnight===true;if(overnight&&(!ctx.allowOvernight||displayMinutes<480))continue;
       if(spots.some((s,i)=>!eligible(s,i===0?ctx:companionContext(ctx),overnight)))continue;
+      if(selected.includes('comfortable')&&vibeScore&&spots.some(s=>vibeScore(s,'comfortable',ctx)<55))continue;
       const total=coverageMinutes(spots);if(!overnight&&(total>displayMinutes+90||total<minCoverageMinutes(displayMinutes)))continue;
       for(const s of spots.slice(1))used.add(s.spot_id);
       return{plan_id:`plan_${r.slot||primary.spot_id}_${bp.id}`,slot:r.slot,slot_label:r.slot_label,score:Number(r.scores?.overall||70),travel_minutes:r.travel_minutes??null,why:r.why||[],primary_spot_id:primary.spot_id,requested_minutes:displayMinutes,type:overnight?'overnight':(spots.length===1?'single':'combo'),duration_label:overnight?'1泊プラン':requestedDurationLabel(displayMinutes),estimated_minutes:overnight?null:total,title:bp.title,lead:bp.lead,spot_ids:spots.map(s=>s.spot_id),steps:curatedSteps(bp,spots),curated:true,curated_id:bp.id,availability_note:bp.availability_note||null};

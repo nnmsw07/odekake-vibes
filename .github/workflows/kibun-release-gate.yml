@@ -21,6 +21,8 @@ jobs:
         run: node scripts/ui_regression_guard.mjs
       - name: Check event and seasonal plan visibility
         run: node tests/schedule-visibility.cjs
+      - name: Check independent seasonal and mood recommendations
+        run: node tests/mood-refresh.cjs
       - name: Audit SEO structure and internal links
         run: node scripts/seo_audit.mjs --report seo-audit/release-gate
       - name: Audit RC1 release readiness

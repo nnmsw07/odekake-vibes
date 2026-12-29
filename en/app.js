@@ -15,9 +15,9 @@ const AUDIENCES=[
   ['dog','With a dog','Only uses spots with documented dog access.']
 ];
 const VIBES={
-  comfortable:{name:'Feel comfortable',desc:'A day that fits the season',photo:'comfortable.webp'},
-  extraordinary:{name:'Something different',desc:'Make today feel less ordinary',photo:'extraordinary.webp'},
-  relax:{name:'Take it slow',desc:'No rushing, no packed schedule',photo:'relax.webp'},
+  comfortable:{name:'Enjoy the season',desc:'A day that feels right for the weather'},
+  extraordinary:{name:'Something different',desc:'Try a new experience',photo:'extraordinary.webp'},
+  relax:{name:'Take it slow',desc:'Rest and go at your own pace',photo:'relax.webp'},
   scenic:{name:'See a good view',desc:'Sea, skyline or greenery',photo:'scenic.webp'},
   nature:{name:'Get into nature',desc:'Green, mountains, rivers and open air',photo:'nature.webp'},
   cool:{name:'Stay cool',desc:'Comfort on a hot day',photo:'cool.webp'},
@@ -211,7 +211,9 @@ function visitorRows(s){
   if(v.vegan===true) rows.push(['Vegan','Available']);
   return rows;
 }
-function vibeTop(s,n=3){return Object.entries(s.vibes_seed||{}).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,n).map(([k])=>VIBES[k]?.name||k);}
+let recommendationContext=null;
+function currentMoodContext(){return recommendationContext||{weather:$('weatherSelect')?.value||'any'};}
+function vibeTop(s,n=3){return Object.entries(recommender.spotVibeScores(s,currentMoodContext())).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,n).map(([k])=>VIBES[k]?.name||k);}
 function spotAvailable(s,date=new Date()){return !(recommender.availabilityConstraintReason?recommender.availabilityConstraintReason(s.availability_constraints,{currentDate:date}):recommender.hardFilterReason({availability_constraints:s.availability_constraints},{currentDate:date,allowOvernight:true,includeBrowseOnly:true}))}
 function activeClosure(s){
   return spotAvailable(s)?null:{note:'Outside the confirmed opening or event period. Please check the official website for the latest schedule.'};
@@ -219,7 +221,14 @@ function activeClosure(s){
 function slotLabel(slot){return ({best_match:'Best match',adventure:'A little different',easy:'Easy pace'})[slot]||'Pick';}
 function englishWhy(s,rec){
   const out=[]; const v=s.vibes_seed||{},e=s.experience_seed||{};
-  for(const key of selectedVibes.slice(0,2)) if(Number(v[key]||0)>=72) out.push(`Strong fit for “${VIBES[key]?.name||key}”`);
+  const ctx=currentMoodContext();
+  for(const key of (ctx.selectedVibes||selectedVibes).slice(0,2)){
+    if(recommender.vibeScore(s,key,ctx)<75)continue;
+    if(key==='comfortable')out.push({hot:'A good fit for hot days',cold:'Indoor shelter for colder days',rain:'A good fit for rainy days',mild:'Seasonal greenery and outdoor scenery'}[recommender.comfortProfile(ctx).mode]);
+    else if(key==='extraordinary')out.push('A chance to try something new');
+    else if(key==='relax')out.push('Quietness, rest and lower walking effort');
+    else out.push(`Strong fit for “${VIBES[key]?.name||key}”`);
+  }
   if(selectedAudience==='family'){
     if(Number(s.audience_fit?.family||0)>=85) out.push('Strong family fit');
     if(Number(e.stroller_fit||0)>=80) out.push('Easy with a stroller');
@@ -246,9 +255,15 @@ function updateAudienceUi(){
   const item=AUDIENCES.find(x=>x[0]===selectedAudience);$('audienceLead').textContent=item?.[3]||'';
   $('ageField').hidden=selectedAudience!=='family';
 }
+function moodPresentation(key){
+  if(key!=='comfortable')return {photo:`/assets/mood-v20261229/${key}.webp`,desc:VIBES[key].desc};
+  const profile=recommender.comfortProfile({weather:$('weatherSelect')?.value||'any'});
+  const desc={hot:'Stay comfortable in the heat',cold:'Comfort in the colder season',rain:'Enjoy a rainy day',mild:'Enjoy the outdoors and seasonal views'}[profile.mode];
+  return {photo:`/assets/mood-v20261229/comfortable-${profile.image}.webp`,desc};
+}
 function vibeCard(key,mode,index=0){
   const v=VIBES[key],order=selectedVibes.indexOf(key)+1,selected=order>0;
-  if(mode==='mood') return `<button type="button" class="vibe-card mood-photo-card ${index===0?'mood-card-primary':'mood-card-secondary'} ${selected?'selected':''}" data-vibe="${key}"><span class="mood-photo"><img src="/assets/mood-v201900/${key}.webp" alt="" loading="lazy"></span><span class="vibe-icon"><img src="/assets/vibes/${key}.svg" alt=""></span>${selected?`<b class="vibe-order">${order}</b>`:''}<span class="vibe-text"><span class="vibe-name">${v.name}</span><span class="vibe-desc">${v.desc}</span></span></button>`;
+  if(mode==='mood'){const presentation=moodPresentation(key);return `<button type="button" class="vibe-card mood-photo-card ${index===0?'mood-card-primary':'mood-card-secondary'} ${selected?'selected':''}" data-vibe="${key}"><span class="mood-photo"><img src="${presentation.photo}" alt="" loading="lazy"></span><span class="vibe-icon"><img src="/assets/vibes/${key}.svg" alt=""></span>${selected?`<b class="vibe-order">${order}</b>`:''}<span class="vibe-text"><span class="vibe-name">${v.name}</span><span class="vibe-desc">${presentation.desc}</span></span></button>`;}
   return `<button type="button" class="vibe-card activity-list-card ${selected?'selected':''}" data-vibe="${key}"><span class="vibe-icon"><img src="/assets/vibes/${key}.svg" alt=""></span><span class="vibe-text"><span class="vibe-name">${v.name}</span><span class="vibe-desc">${v.desc}</span></span><span class="activity-arrow">›</span>${selected?`<b class="vibe-order">${order}</b>`:''}</button>`;
 }
 function renderVibes(){
@@ -278,11 +293,11 @@ function toggleVibe(key){
   renderVibes();
 }
 
-async function resolveTravel(){
+async function resolveTravel(ctx0){
   const max=Number($('travelLimitSelect').value||0);
   if(!origin||!max||!travel) return {map:{},required:false};
   $('locationStatus').textContent='Estimating travel times…';
-  const ctx0={audience:selectedAudience,selectedVibes,childAgeMonths:selectedAudience==='family'?$('ageSelect').value:null,weather:$('weatherSelect').value,availableMinutes:Number($('timeSelect').value),allowOvernight:false};
+
   const ranked=spots.filter(s=>spotAvailable(s)).map(s=>[s,recommender.baseScores(s,ctx0).overall]).sort((a,b)=>b[1]-a[1]).slice(0,80).map(x=>x[0]);
   const result=await travel.getTimes(ranked,origin,$('travelModeSelect').value);
   travelMinutesBySpot=result?.times||{};lastTravelProvider=result?.provider||null;
@@ -293,9 +308,11 @@ async function renderRecommendations(){
   if(!selectedVibes.length||!recommender) return;
   const btn=$('recommendBtn');btn.disabled=true;btn.classList.add('loading');btn.textContent='Finding your day…';
   try{
-    const t=await resolveTravel();
-    const month=new Date().getMonth()+1,weather=$('weatherSelect').value,comfort=weather==='hot'?'cool':weather==='cold'?'relax':weather==='rain'?'culture':(month>=6&&month<=9?'cool':(month===12||month<=2?'relax':'nature'));const effectiveVibes=[...new Set(selectedVibes.map(v=>v==='comfortable'?comfort:v))].slice(0,3);
-    const ctx={audience:selectedAudience,selectedVibes:effectiveVibes,childAgeMonths:selectedAudience==='family'?$('ageSelect').value:null,weather:$('weatherSelect').value,availableMinutes:Number($('timeSelect').value),allowOvernight:false,maxTravelMinutes:Number($('travelLimitSelect').value||0)||null,travelMinutesBySpot:t.map,requireKnownTravel:t.required,currentDate:new Date().toISOString()};
+    const effectiveVibes=[...new Set(selectedVibes)].slice(0,3);
+    const ctx0={audience:selectedAudience,selectedVibes:effectiveVibes,childAgeMonths:selectedAudience==='family'?$('ageSelect').value:null,weather:$('weatherSelect').value,availableMinutes:Number($('timeSelect').value),allowOvernight:false,maxTravelMinutes:Number($('travelLimitSelect').value||0)||null,currentDate:new Date().toISOString()};
+    const t=await resolveTravel(ctx0);
+    const ctx={...ctx0,travelMinutesBySpot:t.map,requireKnownTravel:t.required};
+    recommendationContext=ctx;
     const result=recommender.recommend(seed,ctx);
     $('coverageWarning').hidden=!result.coverage_warning;$('coverageWarning').textContent=result.coverage_warning?'Kibun does not have enough strong matches for that combination yet. Try changing one choice.':'';
     $('resultsGrid').innerHTML=result.recommendations.map((rec,i)=>resultCard(rec,i)).join('')||`<div class="empty-result"><div class="empty-icon">◌</div><p>No strong match yet. Try a broader mood or remove a travel-time limit.</p></div>`;
@@ -326,7 +343,7 @@ function renderPerformancePreview(){const root=$('performancePreviewGrid');if(!r
 function openSpot(id){
   const s=spots.find(x=>x.spot_id===id);if(!s)return;
   const fchips=familyChips(s),rows=visitorRows(s);
-  const topVibes=Object.entries(s.vibes_seed||{}).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,6);
+  const topVibes=Object.entries(recommender.spotVibeScores(s,currentMoodContext())).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,6);
   const d=s.dynamic_snapshot||{},closure=activeClosure(s),slug=s.slug||`${s.spot_id}-spot`;
   const copyNote=!translated(s)?`<p class="fallback-copy-note">This spot does not yet have a hand-edited English translation. The summary is generated from Kibun's structured data; the official venue remains the source of truth.</p>`:'';
   $('dialogContent').innerHTML=`<div class="dialog-image">${imageBlock(s)}</div><div class="dialog-hero"><p class="eyebrow">${escapeHtml(enLocation(s))}</p><h2>${escapeHtml(enName(s))}</h2><p class="dialog-copy">${escapeHtml(enCopy(s))}</p>${copyNote}<div class="info-pills"><span class="info-pill">Stay ~${Math.round((s.stay_minutes_seed||120)/60*10)/10} hr</span>${travelMinutesBySpot[s.spot_id]!=null?`<span class="info-pill strong-pill">~${travelMinutesBySpot[s.spot_id]} min away</span>`:''}${translated(s)?'<span class="info-pill">Edited English</span>':'<span class="info-pill">English fallback</span>'}</div></div><div class="dialog-body">${closure?`<div class="closure-alert"><strong>Temporarily unavailable</strong><br>${escapeHtml(closure.note||`Scheduled closure: ${closure.from} – ${closure.until}`)}</div>`:''}${fchips.length?`<section class="family-support"><p class="eyebrow">FAMILY SUPPORT</p><h3>Useful with a baby or child</h3><div class="detail-family-grid">${fchips.map(x=>`<span>${escapeHtml(x)}</span>`).join('')}</div>${s.family_profile?.note?`<p class="freshness">${escapeHtml(s.family_profile.note)}</p>`:''}</section>`:''}${performanceSectionHtml(s)}${eventSectionHtml(s)}${rows.length?`<section class="fact-box"><h4>International visitor notes</h4><div class="visitor-table">${rows.map(([a,b])=>`<div class="visitor-row"><b>${escapeHtml(a)}</b><span>${escapeHtml(b)}</span></div>`).join('')}</div></section>`:''}<h3>Good for</h3><div class="vibe-bars">${topVibes.map(([k,v])=>`<div class="vibe-bar"><span>${escapeHtml(VIBES[k]?.name||k)}</span><span class="bar-track"><span class="bar-fill" style="display:block;width:${Number(v)||0}%"></span></span><strong>${Math.round(Number(v)||0)}</strong></div>`).join('')}</div><div class="fact-box"><h4>Before you go</h4><p><strong>Opening hours:</strong> ${escapeHtml(d.opening_hours_text||'Check the official website.')}</p><p><strong>Price:</strong> ${escapeHtml(d.price_summary||'Check the official website.')}</p><p><strong>Reservation:</strong> ${escapeHtml(d.reservation_summary||'Check the official website.')}</p><p class="freshness">Kibun data checked: ${escapeHtml(d.checked_at||'not recorded')}. Details can change.</p></div><div class="fact-box"><h4>Access</h4><p>${escapeHtml(s.address||'See official website.')}</p><a class="official-link" href="${escapeHtml(s.official_url||'#')}" target="_blank" rel="noopener">Official website →</a><a class="detail-page-link" href="/en/spots/${escapeHtml(slug)}/">English spot page</a></div></div>`;
@@ -374,6 +391,7 @@ async function searchOrigin(){
 }
 function clearOrigin(){origin=null;travelMinutesBySpot={};lastTravelProvider=null;$('locationStatus').textContent='No start point set';$('clearOriginBtn').hidden=true;$('locationCandidates').hidden=true;}
 
+$('weatherSelect')?.addEventListener('change',renderVibes);
 $('clearVibes').addEventListener('click',()=>{selectedVibes=[];renderVibes();});
 $('recommendBtn').addEventListener('click',renderRecommendations);$('mobileRecommendBtn')?.addEventListener('click',renderRecommendations);
 $('editBtn').addEventListener('click',()=>{updateWizardProgress();document.querySelector('.hero').scrollIntoView({behavior:'smooth'});});
@@ -396,7 +414,7 @@ renderAudience();updateAudienceUi();renderVibes();renderBrowseFilters();renderPe
 let visibleSpotDay=localIsoDate();
 function refreshSpotVisibility(){
   const day=localIsoDate();if(day===visibleSpotDay)return;
-  visibleSpotDay=day;renderPerformancePreview();
+  visibleSpotDay=day;renderVibes();renderPerformancePreview();
   if($('browseDialog')?.open)renderBrowseGrid();
 }
 document.addEventListener('visibilitychange',refreshSpotVisibility);

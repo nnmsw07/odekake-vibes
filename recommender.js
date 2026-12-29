@@ -13,14 +13,49 @@
     return den ? values.reduce((a, [v, w]) => a + v * w, 0) / den : neutral;
   }
 
-  function vibeMatchScore(spot, selected) {
+  // STEP 1 moods are computed lenses over the same catalog, not aliases of
+  // activity tags. Temperature is seasonal unless the user supplies weather.
+  function comfortProfile(ctx = {}) {
+    const date = new Date(ctx.currentDate ?? Date.now());
+    const month = new Date((Number.isFinite(date.getTime()) ? date.getTime() : Date.now()) + 9 * 3600000).getUTCMonth() + 1;
+    if (ctx.weather === 'rain') return {mode:'rain',image:'winter'};
+    if (ctx.weather === 'hot') return {mode:'hot',image:'summer'};
+    if (ctx.weather === 'cold') return {mode:'cold',image:'winter'};
+    if (month >= 6 && month <= 9) return {mode:'hot',image:'summer'};
+    if (month === 12 || month <= 2) return {mode:'cold',image:'winter'};
+    return {mode:'mild',image:month <= 5 ? 'spring' : 'autumn'};
+  }
+
+  function vibeScore(spot, key, ctx = {}) {
+    const v = spot.vibes_seed || {}, e = spot.experience_seed || {};
+    const value = (obj,k) => {const n=Number(obj[k] ?? UNKNOWN_VIBE_SCORE);return Number.isFinite(n)?clamp(n):UNKNOWN_VIBE_SCORE;};
+    const ev = k => value(e,k), vv = k => value(v,k);
+    if (key === 'comfortable') {
+      const {mode} = comfortProfile(ctx);
+      if (mode === 'hot') return .55*ev('heat_resilience')+.30*vv('cool')+.15*Math.max(ev('indoor'),ev('water_contact'));
+      if (mode === 'cold') return .75*ev('indoor')+.25*ev('rain_resilience');
+      if (mode === 'rain') return .70*ev('rain_resilience')+.30*ev('indoor');
+      return .45*ev('outdoor')+.35*ev('greenery')+.20*vv('scenic');
+    }
+    if (key === 'extraordinary') return .65*vv('extraordinary')+.20*Math.max(ev('hands_on'),ev('creative_sensory'))+.15*Math.max(vv('culture'),vv('scenic'),ev('animal_contact'),ev('hands_on'));
+    if (key === 'relax') {
+      const ease=.40*vv('relax')+.20*ev('quietness')+.15*ev('parent_rest')+.15*(100-ev('walking_load'))+.10*(100-ev('planning_friction'));
+      const minutes=ctx.travelMinutesBySpot?.[spot.spot_id];
+      return ctx.maxTravelMinutes && minutes != null && Number.isFinite(Number(minutes)) ? .90*ease+.10*travelFitScore(spot.spot_id,ctx.maxTravelMinutes,ctx.travelMinutesBySpot) : ease;
+    }
+    // Activity-score semantics and existing user presets remain unchanged.
+    const raw = Number(v[key]);
+    return Number.isFinite(raw) ? raw : UNKNOWN_VIBE_SCORE;
+  }
+
+  function spotVibeScores(spot,ctx={}) {
+    return Object.fromEntries([...new Set(['comfortable',...Object.keys(spot.vibes_seed||{})])].map(key=>[key,Math.round(vibeScore(spot,key,ctx))]));
+  }
+
+  function vibeMatchScore(spot, selected, ctx = {}) {
     if (!selected?.length) return 70;
     if (selected.length > 3) throw new Error('気分は最大3つまでです');
-    const vibes = spot.vibes_seed || {};
-    return weightedMean(selected.map((v, i) => {
-      const value = Number(vibes[v]);
-      return [Number.isFinite(value) ? value : UNKNOWN_VIBE_SCORE, DEFAULT_VIBE_WEIGHTS[i]];
-    }));
+    return weightedMean(selected.map((v, i) => [vibeScore(spot, v, ctx), DEFAULT_VIBE_WEIGHTS[i]]));
   }
 
   function ageFitScore(spot, ageMonths) {
@@ -136,7 +171,7 @@
       ? (ctx.childAgeMonths !== null && ctx.childAgeMonths !== undefined && ctx.childAgeMonths !== '')
       : ctx.audience === 'family' && ctx.childAgeMonths !== null && ctx.childAgeMonths !== undefined && ctx.childAgeMonths !== '';
     const scores = {
-      vibe: vibeMatchScore(spot, ctx.selectedVibes || []),
+      vibe: vibeMatchScore(spot, ctx.selectedVibes || [], ctx),
       audience,
       age: hasChild ? ageFitScore(spot, ctx.childAgeMonths) : 70,
       weather: weatherFitScore(spot, ctx.weather),
@@ -177,8 +212,14 @@
   function reasonLines(spot, ctx, scores) {
     const lines = [], v = spot.vibes_seed || {}, e = spot.experience_seed || {}, aud = ctx.audience || 'family';
     for (const vibe of (ctx.selectedVibes || []).slice(0, 2)) {
-      const val = v[vibe];
-      if (val !== undefined && val >= 75) lines.push(`${vibe} が強い（${Math.round(val)}）`);
+      const val = vibeScore(spot,vibe,ctx);
+      if (val < 75) continue;
+      if (vibe === 'comfortable') {
+        const reason = {hot:'暑い季節に過ごしやすい',cold:'寒い季節も屋内で過ごしやすい',rain:'雨の日にも楽しみやすい',mild:'穏やかな季節に自然・景色を楽しみやすい'}[comfortProfile(ctx).mode];
+        lines.push(reason);
+      } else if (vibe === 'extraordinary') lines.push('非日常の体験や新しい発見を楽しみやすい');
+      else if (vibe === 'relax') lines.push('静かさ・休憩・歩行負担のバランスが良い');
+      else if (v[vibe] !== undefined) lines.push(`${vibe} が強い（${Math.round(val)}）`);
     }
     if (aud === 'family') {
       if (scores.audience >= 86) lines.push('子どもと一緒に過ごしやすい');
@@ -294,7 +335,7 @@
   }
 
   function recommend(seed, ctx) {
-    const valid = new Set(Object.keys(seed.vibe_definitions || {}));
+    const valid = new Set([...Object.keys(seed.vibe_definitions || {}),'comfortable']);
     const selected = ctx.selectedVibes || [];
     const unknown = selected.filter(v => !valid.has(v));
     if (unknown.length) throw new Error(`未知のvibe: ${unknown.join(', ')}`);
@@ -313,12 +354,16 @@
     candidates.sort((a, b) => b[1].overall - a[1].overall);
     const strictCount = selected.length ? candidates.filter(([, sc]) => sc.vibe >= 45).length : candidates.length;
     const approximate = selected.length > 0 && strictCount < Math.min(3, candidates.length);
-    const primaryMinVibe = selected.length && !approximate ? 45 : 0;
-    const supplementalMinVibe = selected.length && strictCount >= 3 ? 35 : 0;
+    const singleMood = selected.length === 1 && ['comfortable','extraordinary','relax'].includes(selected[0]);
+    // A distinct mood should not disappear in the adventure/easy slots. Only
+    // tighten the floor when enough distinct, eligible groups can satisfy it.
+    const strongGroups = singleMood ? new Set(candidates.filter(([,sc])=>sc.vibe>=75).map(([spot])=>groupKey(spot))).size : 0;
+    const primaryMinVibe = strongGroups >= 3 ? 75 : selected.length && !approximate ? 45 : 0;
+    const supplementalMinVibe = strongGroups >= MAX_RECOMMENDATIONS ? 75 : selected.length && strictCount >= 3 ? 35 : 0;
     const labels = slotLabels(ctx.audience || 'family');
     const used = new Set(), usedGroups = new Set(), recs = [];
 
-    const [bestSpot, bestScores] = candidates[0];
+    const [bestSpot, bestScores] = strongGroups >= 3 ? candidates.find(([,sc])=>sc.vibe>=75) : candidates[0];
     let p = payload(bestSpot, ctx, bestScores);
     p.slot = 'best_match'; p.slot_label = labels.best_match; p.rank = 1;
     recs.push(p); used.add(bestSpot.spot_id); usedGroups.add(groupKey(bestSpot));
@@ -356,6 +401,9 @@
     availabilityConstraintReason,
     shoppingIntentEligible,
     vibeMatchScore,
+    vibeScore,
+    spotVibeScores,
+    comfortProfile,
     ageFitScore,
     audienceFitScore,
     weatherFitScore,
