@@ -23,6 +23,8 @@ jobs:
         run: node tests/schedule-visibility.cjs
       - name: Check independent seasonal and mood recommendations
         run: node tests/mood-refresh.cjs
+      - name: Check dedicated spot landing pages
+        run: node tests/seo-spot-landing.cjs
       - name: Audit SEO structure and internal links
         run: node scripts/seo_audit.mjs --report seo-audit/release-gate
       - name: Audit RC1 release readiness

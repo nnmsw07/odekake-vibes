@@ -1,0 +1,20 @@
+.seo-landing{background:#faf7f0;color:#292b26;font-size:16px;line-height:1.8}
+.landing-head,.landing-foot{max-width:980px;margin:auto;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.landing-head nav,.landing-foot{font-size:14px}.landing-head nav{display:flex;gap:18px}.landing-head a,.landing-foot a{color:inherit}
+#spot-landing{max-width:780px;padding:24px 24px 64px;margin:auto}
+#spot-landing .crumb{font-size:12px;color:#676d62;overflow-wrap:anywhere}
+#spot-landing a{text-decoration:underline;text-underline-offset:4px;color:#425b40}
+#spot-landing .region{font-size:13px;color:#64775e;font-weight:600;letter-spacing:.08em}
+#spot-landing h1{font-family:Georgia,"Yu Mincho","Hiragino Mincho ProN",serif;font-weight:500;font-size:clamp(29px,5.8vw,48px);line-height:1.35;margin:.3em 0;overflow-wrap:anywhere}
+#spot-landing .topic{font-weight:600;font-size:19px;color:#40513d;margin:10px 0}
+#spot-landing .lede{font-size:17px;margin:16px 0}
+#spot-landing .tags{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+#spot-landing .tags span{border:1px solid #cacfc3;border-radius:99px;padding:2px 13px;font-size:12px}
+#spot-landing figure{margin:24px 0}#spot-landing figure img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px;display:block}
+#spot-landing .disclosure,#spot-landing .note{color:#656b61;font-size:13px}
+#spot-landing section{border-top:1px solid #ddd5ca;padding-top:22px;margin-top:30px}
+#spot-landing h2{font-size:22px;font-weight:600;margin:0 0 12px}
+#spot-landing dl{display:grid;grid-template-columns:minmax(82px,110px) 1fr;gap:9px;margin:15px 0}#spot-landing dd{margin:0;overflow-wrap:anywhere}#spot-landing dt{color:#657061;font-weight:600}
+#spot-landing a.official{background:#40513d;color:white;padding:12px 19px;border-radius:13px;display:inline-block;text-decoration:none;text-align:center}
+#spot-landing .related{padding-left:20px}#spot-landing .related li{margin:8px 0}
+.landing-foot{border-top:1px solid #ddd5ca;justify-content:flex-start}

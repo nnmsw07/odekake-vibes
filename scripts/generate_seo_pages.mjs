@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import { isDedicated, makeDedicatedSpotPage, syncDedicatedPages } from './seo_spot_landing.mjs';
 import { normalizePublicSpotLinks } from './seo_internal_links.mjs';
 
 const ROOT = process.cwd();
@@ -94,7 +95,8 @@ function upsertTag(html, regex, replacement, before = '</head>') {
 function makeSpotPage(template, spot, slug) {
   const canonical = `${SITE_ORIGIN}/spots/${encodeURIComponent(slug)}/`;
   const enCanonical = `${SITE_ORIGIN}/en/spots/${encodeURIComponent(slug)}/`;
-  const hasIndexableEnglish = Boolean(spot.i18n?.en?.name && spot.i18n?.en?.public_copy);
+  const englishPage = path.join(ROOT, 'en', 'spots', slug, 'index.html');
+  const hasIndexableEnglish = fs.existsSync(englishPage) && !/<meta[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(fs.readFileSync(englishPage, 'utf8'));
   const title = `${spot.name}｜Kibun Trip`;
   const description = pickDescription(spot);
   const image = absoluteUrl(spot.hero_image?.url || spot.image?.url || spot.image_url || spot.media_strategy?.licensed_photo?.url);
@@ -177,7 +179,7 @@ for (const spot of spots) {
   let slug = slugify(spot.slug, spot.spot_id);
   if (used.has(slug)) slug = `${slug}-${slugify(spot.spot_id, 'spot')}`;
   used.add(slug);
-  const page = makeSpotPage(template, spot, slug);
+  const page = isDedicated(spot.spot_id) ? makeDedicatedSpotPage(spot, slug) : makeSpotPage(template, spot, slug);
   const dir = path.join(spotsRoot, slug); fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), page.html);
   const fallbackFile = `seo-spot-${slugify(spot.spot_id, 'spot')}.html`;
@@ -234,4 +236,5 @@ for (const row of routeRows) {
 }
 const target257 = routeRows.find(r => r.spot_id === 'spot_257');
 if (target257) console.log(`spot_257: ${target257.url} -> /${target257.fallback_file}`);
+syncDedicatedPages();
 console.log(`SEO generated: ${routeRows.length} spots / ${sitemapUrls.length} sitemap URLs / ${internalLinkResult.guideResolved} guide spot links / source ${source}`);

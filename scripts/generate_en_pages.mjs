@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { syncDedicatedPages } from './seo_spot_landing.mjs';
 
 const root=process.cwd();
 const seed=JSON.parse(fs.readFileSync(path.join(root,'seed.json'),'utf8'));
@@ -132,3 +133,5 @@ for(const s of spots){
 }
 console.log(`English spot pages generated: ${spots.length} total (${spots.filter(translated).length} edited, ${spots.filter(s=>!translated(s)).length} noindex fallbacks)`);
 
+
+syncDedicatedPages();

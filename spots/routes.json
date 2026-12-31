@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-12T00:00:00.000Z",
+  "generated_at": "2026-12-31T00:00:00.000Z",
   "source": "data.js",
   "routes": [
     {
@@ -3424,6 +3424,27 @@
       "name": "有明四季劇場",
       "url": "https://kibuntrip.com/spots/ariake-shiki-theatre/",
       "fallback_file": "seo-spot-spot_489.html"
+    },
+    {
+      "spot_id": "spot_490",
+      "slug": "muchu-planet-yokohama-bayside",
+      "name": "Muchu Planet ユニクロパーク 横浜ベイサイド",
+      "url": "https://kibuntrip.com/spots/muchu-planet-yokohama-bayside/",
+      "fallback_file": "seo-spot-spot_490.html"
+    },
+    {
+      "spot_id": "spot_491",
+      "slug": "robot-park-odaiba",
+      "name": "ROBOT FIGHT by The Robot Park ODAIBA",
+      "url": "https://kibuntrip.com/spots/robot-park-odaiba/",
+      "fallback_file": "seo-spot-spot_491.html"
+    },
+    {
+      "spot_id": "spot_492",
+      "slug": "kidsland-us-tokyo-ome",
+      "name": "キッズランドUS 東京青梅店",
+      "url": "https://kibuntrip.com/spots/kidsland-us-tokyo-ome/",
+      "fallback_file": "seo-spot-spot_492.html"
     }
   ]
 }

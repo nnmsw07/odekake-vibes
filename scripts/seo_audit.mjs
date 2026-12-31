@@ -19,7 +19,8 @@ const read=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
 function attr(tag,name){const m=tag.match(new RegExp(`\\b${name}\\s*=\\s*(["'])(.*?)\\1`,'i'));return m?m[2]:null}
 function canonicalOf(html){for(const tag of html.match(/<link\b[^>]*>/gi)||[]){if((attr(tag,'rel')||'').toLowerCase().split(/\s+/).includes('canonical'))return attr(tag,'href')}return null}
 function robotsMeta(html){for(const tag of html.match(/<meta\b[^>]*>/gi)||[]){if((attr(tag,'name')||'').toLowerCase()==='robots')return (attr(tag,'content')||'').toLowerCase()}return ''}
-function hrefs(html){return (html.match(/<a\b[^>]*>/gi)||[]).map(t=>attr(t,'href')).filter(Boolean)}
+function anchors(html){return (html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').match(/<a\b[^>]*>/gi)||[]).map(t=>({href:attr(t,'href'),nofollow:(attr(t,'rel')||'').toLowerCase().split(/\s+/).includes('nofollow')})).filter(a=>a.href)}
+function hrefs(html){return anchors(html).map(a=>a.href)}
 function baseOf(html,pageUrl){for(const tag of html.match(/<base\b[^>]*>/gi)||[]){const h=attr(tag,'href');if(h){try{return new URL(h,pageUrl).href}catch{}}}return pageUrl}
 function urlToFile(url){const u=new URL(url,SITE);let p=normPath(u.pathname);if(p==='/')return path.join(ROOT,'index.html');p=p.replace(/^\//,'');const direct=path.join(ROOT,p);if(fs.existsSync(direct)&&fs.statSync(direct).isFile())return direct;const idx=path.join(ROOT,p,'index.html');if(fs.existsSync(idx))return idx;return null}
 function routeOfFile(file){let rel=path.relative(ROOT,file).split(path.sep).join('/');if(rel==='index.html')return '/';if(rel.endsWith('/index.html'))return '/'+rel.slice(0,-'index.html'.length);return '/'+rel}
@@ -43,12 +44,23 @@ const pageMap=new Map();
 for(const u of sitemapUrls){const file=urlToFile(u);check(!!file,'sitemap URL に対応するローカルページがありません',u);if(!file)continue;const html=fs.readFileSync(file,'utf8');pageMap.set(u,{file,html,base:baseOf(html,u)});const canon=canonicalOf(html);check(!!canon,'canonical がありません',u);if(canon){let c;try{c=new URL(canon,u).href}catch{}check(c===u,'self-canonical 不一致',`${u} -> ${canon}`)}const rm=robotsMeta(html);check(!rm.includes('noindex'),'noindex が sitemap URL に付いています',u)}
 
 const incoming=new Map(sitemapUrls.map(u=>[new URL(u).pathname,0]));
-for(const [u,{html,base}] of pageMap){for(const href of hrefs(html)){check(localHrefTargetExists(href,base),'内部リンク切れ',`${u} -> ${href}`);let dest;try{dest=new URL(href,base)}catch{continue}if(dest.origin===SITE&&incoming.has(dest.pathname)&&dest.pathname!==new URL(u).pathname)incoming.set(dest.pathname,incoming.get(dest.pathname)+1)}}
+const adjacency=new Map();
+for(const [u,{html,base}] of pageMap){const from=new URL(u).pathname;adjacency.set(from,new Set());for(const {href,nofollow} of anchors(html)){check(localHrefTargetExists(href,base),'内部リンク切れ',`${u} -> ${href}`);let dest;try{dest=new URL(href,base)}catch{continue}if(!nofollow&&!dest.search&&dest.origin===SITE&&incoming.has(dest.pathname)&&dest.pathname!==from){incoming.set(dest.pathname,incoming.get(dest.pathname)+1);adjacency.get(from).add(dest.pathname)}}}
+const seen=new Map([['/',0]]),queue=['/'];for(let i=0;i<queue.length;i++){for(const dest of adjacency.get(queue[i])||[]){if(!seen.has(dest)){seen.set(dest,seen.get(queue[i])+1);queue.push(dest)}}}
+const unreachable=[...incoming.keys()].filter(p=>!seen.has(p));warn(unreachable.length===0,'トップから通常リンクで到達できない sitemap URL',`${unreachable.length}: ${unreachable.slice(0,6).join(', ')}`);
+const crawlDepth={reachable:seen.size,unreachable:unreachable.length,max_depth:Math.max(...seen.values())};
+const mismatchedJaAlternates=[];
+for(const [u,{html}] of pageMap){if(!/^https:\/\/kibuntrip\.com\/spots\/[^/]+\/$/.test(u))continue;for(const tag of html.match(/<link\b[^>]*>/gi)||[]){if(attr(tag,'hreflang')==='ja'&&attr(tag,'href')!==u){mismatchedJaAlternates.push(u);break}}}
+warn(mismatchedJaAlternates.length===0,'個別スポットの日本語 hreflang が別URLを指す（段階修正対象）',String(mismatchedJaAlternates.length));
+const seed=JSON.parse(read('seed.json')),routes=JSON.parse(read('spots/routes.json')).routes;
+const routeById=new Map(routes.map(r=>[r.spot_id,r]));
+for(const spot of seed.spots){const route=routeById.get(spot.spot_id);check(!!route,'スポット正規URL未生成',spot.spot_id);if(route){check(sitemapSet.has(new URL(route.url).pathname),'スポット正規URL sitemap掲載漏れ',route.url);check(!!urlToFile(SITE+'/en/spots/'+route.slug+'/'),'英語スポットページ未生成',spot.spot_id)}}
+check(routes.length===seed.spots.length&&routeById.size===routes.length,'スポット件数と正規ルート件数不一致',`${seed.spots.length} / ${routes.length}`);
 for(const [pathname,count] of incoming){if(pathname==='/')continue;check(count>0,'孤立ページ',pathname)}
 
 // Accepted SEO migration guard: public guide cards should point to unique spot URLs, not legacy ?spot= links.
 let legacySpotLinks=0, guideSpotLinks=0;
-for(const [u,{html}] of pageMap){for(const href of hrefs(html)){if(/[?&]spot=spot_/i.test(href))legacySpotLinks++;if(new URL(u).pathname.startsWith('/guide/')&&/\/spots\/[^/?#]+\/?$/.test(href))guideSpotLinks++}}
+for(const [u,{html}] of pageMap){for(const {href,nofollow} of anchors(html)){if(!nofollow&&/[?&]spot=spot_/i.test(href))legacySpotLinks++;if(new URL(u).pathname.startsWith('/guide/')&&/\/spots\/[^/?#]+\/?$/.test(href))guideSpotLinks++}}
 warn(legacySpotLinks===0,'旧 ?spot= 内部リンクが残っています',String(legacySpotLinks));
 check(guideSpotLinks>0,'ガイドから個別スポットへの通常リンクがありません');
 
@@ -84,7 +96,7 @@ async function liveChecks(){const origin=(baseUrl||SITE).replace(/\/$/,'');for(l
 
 if(live) await liveChecks(); else await localHttpStatuses();
 const baselinePath=path.join(ROOT,'seo-audit','search-console-baseline.json');let baseline=null;if(fs.existsSync(baselinePath)){try{baseline=JSON.parse(fs.readFileSync(baselinePath,'utf8'))}catch{}}
-const summary={mode:live?'live':'local',checked_at:new Date().toISOString(),sitemap_urls:sitemapUrls.length,target_static_pages:targetPages.length,guide_spot_links:guideSpotLinks,legacy_spot_links:legacySpotLinks,english_spot_crawl:englishSpotCrawl,search_console_baseline:baseline,errors,warnings,ok:errors.length===0};
+const summary={mode:live?'live':'local',checked_at:new Date().toISOString(),sitemap_urls:sitemapUrls.length,target_static_pages:targetPages.length,guide_spot_links:guideSpotLinks,legacy_spot_links:legacySpotLinks,crawl_depth:crawlDepth,catalog_routes:routes.length,spot_ja_hreflang_mismatches:mismatchedJaAlternates.length,english_spot_crawl:englishSpotCrawl,search_console_baseline:baseline,errors,warnings,ok:errors.length===0};
 console.log(`SEO audit ${summary.ok?'PASS':'FAIL'}: ${sitemapUrls.length} sitemap URLs / ${errors.length} errors / ${warnings.length} warnings`);console.log(`English crawl guard: ${englishSpotCrawl.indexable_links} indexable links / ${englishSpotCrawl.noindex_pages} noindex fallbacks behind buttons`);for(const x of errors)console.error('ERROR',x);for(const x of warnings)console.warn('WARN ',x);if(baseline)console.log(`Search Console baseline (${baseline.as_of}): 検出-未登録 ${baseline.discovered_not_indexed}, クロール済み-未登録 ${baseline.crawled_not_indexed}`);
 if(reportPrefix){const jp=path.join(ROOT,`${reportPrefix}.json`), mp=path.join(ROOT,`${reportPrefix}.md`);fs.mkdirSync(path.dirname(jp),{recursive:true});fs.writeFileSync(jp,JSON.stringify(summary,null,2));fs.writeFileSync(mp,`# Kibun SEO Audit\n\n- mode: ${summary.mode}\n- checked: ${summary.checked_at}\n- sitemap URLs: ${summary.sitemap_urls}\n- target static pages: ${summary.target_static_pages}\n- guide → spot links: ${summary.guide_spot_links}\n- legacy ?spot= links: ${summary.legacy_spot_links}\n- English indexable spot links: ${summary.english_spot_crawl.indexable_links}\n- English noindex fallbacks behind buttons: ${summary.english_spot_crawl.fallback_buttons}\n- result: **${summary.ok?'PASS':'FAIL'}**\n${baseline?`- Search Console baseline (${baseline.as_of}): 検出-未登録 ${baseline.discovered_not_indexed} / クロール済み-未登録 ${baseline.crawled_not_indexed}\n`:''}\n## Errors\n${errors.length?errors.map(x=>`- ${x}`).join('\n'):'- none'}\n\n## Warnings\n${warnings.length?warnings.map(x=>`- ${x}`).join('\n'):'- none'}\n`.replace('w warnings','warnings'));}
 if(errors.length)process.exit(1);
